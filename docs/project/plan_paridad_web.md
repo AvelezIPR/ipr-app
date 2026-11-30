@@ -37,7 +37,7 @@ Next.js headless sobre WordPress/WooCommerce. Rutas principales (`src/app`): `/`
 
 Hechos recientes de la web que condicionan este plan:
 
-* **18-nov-2026** — el menú sale 100 % del árbol `product_cat` (sin listas fijas), con orden jerárquico fijo (`menu-order.ts`) y ocultando categorías con `count = 0`.
+* **18-nov-2026** — el menú sale 100 % del árbol `product_cat` (sin listas fijas), con orden jerárquico fijo (`menu-order.ts`) y ocultando categorías con `count = 0`. *(Superado el 26-nov-2026: el menú pasó a mostrar **todas** las categorías, también las vacías, con `noindex`; ver `menu-tree.ts` y el contrato.)*
 * **Productos variables** — piloto con un solo grupo (VAR0416, desincrustante Alfa Coil Cleaner); la línea del carrito usa el **id de la variación**.
 * **Campañas** — las mecánicas viven en WordPress (`ipr-raspa-samsung.php`, `ipr-ruleta-midea.php`), no en el front.
 
@@ -60,7 +60,7 @@ Hechos recientes de la web que condicionan este plan:
 | Pieza de la web | Estado en la app | Qué falta |
 |---|---|---|
 | Home (portada, cifras, más vendidos, categorías, sedes, marcas, BTU) | **Parcial** | Carrusel de campañas, cifras institucionales, bloque de ingeniería y de formación. |
-| Menú de categorías (mega menú / menú móvil) | **Hecho** (árbol desplegable) | Orden fijo y ocultar vacías **en el BFF**; logos de marcas por división. |
+| Menú de categorías (mega menú / menú móvil) | **Hecho** (árbol desplegable) | Orden fijo **en el BFF**; las vacías se **muestran** (como la web desde el 26-nov); logos de marcas por división. |
 | Catálogo y filtros (`/productos`, `/categoria-producto`) | **Hecho** | Verificar paridad de filtros con `fetchCategoryFacets` (solo lo que tienen los productos de la categoría). |
 | Ficha de producto | **Parcial** | **Productos variables** (selector, «Desde $», «Ver opciones»). |
 | Búsqueda y sugerencias | **Hecho** | SKU de una variación debe llevar al producto padre. |
@@ -89,7 +89,7 @@ Hechos recientes de la web que condicionan este plan:
 | ID | Trabajo | Web de referencia | Esfuerzo | Depende de |
 |---|---|---|---|---|
 | **W1-01** | **Productos variables**: selector por atributo, «Desde $X» y «Ver opciones» en tarjetas, opciones inexistentes deshabilitadas, variación sin precio → «Más información» (WhatsApp). Carrito y ticket con `variationId`. | `productos-variables.md`, `VariantSelector`, `useCartStore` | **XL** | Cambio de contrato (§6.1), `ipr-cart-handoff.php`, más grupos convertidos por Marketing |
-| **W1-02** | **Categorías del BFF**: aplicar el orden de `menu-order.ts` y ocultar `count = 0` en el servidor, para que el árbol de la app coincida con la web (la app **no reordena**, AC-010-5). | `menu-tree.ts`, `estructura-de-categorias.md` | **M** | BFF |
+| **W1-02** | **Categorías del BFF**: aplicar el orden de `menu_order` en el servidor e **incluir las categorías vacías** (`productCount = 0`, como la web desde el 26-nov), para que el árbol de la app coincida con la web (la app **no reordena**, AC-010-5). | `menu-tree.ts`, `estructura-de-categorias.md` | **M** | BFF |
 | **W1-03** | **Enlaces profundos web ↔ app**: mapear `/producto/{slug}`, `/categoria-producto/{cadena}`, `/marcas/{slug}`, `/liquidaciones`, `/donde-estamos/{slug}` a rutas de la app (la web usa la **cadena completa de slugs**). | `categoryUrl`, `next.config.ts` | **M** | D-14 (dominio/App Links), `deploy/.well-known` |
 | **W1-04** | Paridad de **filtros por categoría** y de **búsqueda** (SKU de variación → padre; código de grupo no visible). | `filter-context.ts`, `buildCatalogIndex` | **S** | W1-01 |
 | **W1-05** | Paridad de **avisos del carrito** (disponibilidad, cantidad máxima). | `CartLineNotices`, `MaxQuantityNotice` | **S** | — |
@@ -193,7 +193,7 @@ Seguridad de los destinos: solo existen 10 tipos (`category`, `product`, `brand`
 | # | Endpoint | Cambio | Ola |
 |---|---|---|---|
 | 6.1 | `GET /products/{slug}`, `GET /products`, `GET /search`, `POST /cart/validate`, `POST /checkout` | `variants[]` y ejes de atributos; `hasVariants` y `priceFrom` en las tarjetas; líneas con `variationId`, `productId`, `attributes`; SKU de variación resuelve al padre. Mientras tanto, `purchasable: false` para variables. | 1 |
-| 6.1b | `GET /categories` | Orden jerárquico fijo y ocultar categorías vacías, como `menu-tree.ts`. | 1 |
+| 6.1b | `GET /categories` | Orden jerárquico por `menu_order` e incluir las categorías vacías, como `menu-tree.ts`. | 1 |
 | 6.2 | `GET /config` o `GET /home` (nuevo) | `banners[]` (imagen de escritorio y móvil, `alt`, destino tipado) y `stats[]` institucionales. | 2 |
 | 6.3 | `GET /brands/{slug}` | Bloques de landing (hero, familias, FAQ, destacados). | 3 |
 | 6.4 | `GET /contact/directory`, `GET /contact/engineering` (nuevos) | Directorio comercial y equipo por especialidad. | 3 |

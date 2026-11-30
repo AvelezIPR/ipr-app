@@ -490,10 +490,13 @@ paths:
       tags: [catalog]
       summary: Árbol de categorías
       description: >-
-        El servidor entrega el árbol **ya ordenado y depurado**, igual que el menú de la
-        web (W1-02): orden jerárquico proveniente de `menu_order` de WooCommerce (según `src/lib/menu-tree.ts`), sin categorías con
-        `count = 0` salvo que alguna descendiente tenga productos, y sin la categoría por
-        defecto de WooCommerce. La app no reordena ni reclasifica (AC-010-5).
+        El servidor entrega el árbol **ya ordenado**, igual que el menú de la web (W1-02):
+        orden jerárquico proveniente de `menu_order` de WooCommerce (según
+        `src/lib/menu-tree.ts`) y sin la categoría por defecto de WooCommerce. **Incluye
+        también las categorías vacías** (`productCount = 0`), como el menú de la web desde el
+        26-nov-2026: reflejan la estructura oficial que carga marketing. Al abrir una vacía la
+        app muestra su pantalla sin productos (AC-010-3), nunca la oculta del árbol. La app no
+        reordena ni reclasifica (AC-010-5).
       x-status: proposed
       x-requirements: [RF-002, RF-010]
       x-reuses: [src/lib/wc/meta.ts (getCategories), src/lib/woocommerce.ts (buildCategoryTree), src/lib/menu-tree.ts (buildDivisionMenus)]
@@ -1687,7 +1690,10 @@ components:
         slug: { type: string }
         name: { type: string }
         parentId: { type: [integer, 'null'] }
-        productCount: { type: integer, minimum: 0 }
+        productCount:
+          type: integer
+          minimum: 0
+          description: Productos de la categoría y sus descendientes; 0 = categoría vacía (se muestra igual).
         children:
           type: array
           items: { $ref: '#/components/schemas/Category' }
