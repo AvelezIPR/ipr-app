@@ -24,10 +24,15 @@ class CartSummaryPanel extends StatelessWidget {
     required this.busy,
     required this.onPay,
     super.key,
+    this.quantityAdjusted = false,
   });
 
   final CartSubtotal subtotal;
   final CartReadiness readiness;
+
+  /// Entre los cambios por aceptar hay una cantidad ajustada: el aviso no
+  /// habla solo de precios.
+  final bool quantityAdjusted;
 
   /// Hay una verificación en curso (al abrir o al tocar "Pagar").
   final bool busy;
@@ -102,7 +107,10 @@ class CartSummaryPanel extends StatelessWidget {
     CartReadiness.ready || CartReadiness.empty => null,
     CartReadiness.unverified => l10n.cartPayHintUnverified,
     CartReadiness.blockedLines => l10n.cartPayHintBlocked,
-    CartReadiness.pendingChanges => l10n.cartPayHintChanges,
+    CartReadiness.pendingChanges =>
+      quantityAdjusted
+          ? l10n.cartPayHintChangesGeneric
+          : l10n.cartPayHintChanges,
     CartReadiness.serverDenied => l10n.cartPayHintServerDenied,
     CartReadiness.checkoutDisabled => l10n.cartPayHintDisabled,
   };

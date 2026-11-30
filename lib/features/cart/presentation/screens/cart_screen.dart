@@ -207,8 +207,12 @@ class _CartContent extends ConsumerWidget {
       if (changes > 0) ...[
         CartNotice(
           icon: Icons.sell_outlined,
-          title: l10n.cartChangedBannerTitle(changes),
-          body: l10n.cartChangedBannerBody,
+          title: overview.hasQuantityAdjustments
+              ? l10n.cartChangedBannerTitleGeneric(changes)
+              : l10n.cartChangedBannerTitle(changes),
+          body: overview.hasQuantityAdjustments
+              ? l10n.cartChangedBannerBodyGeneric
+              : l10n.cartChangedBannerBody,
           actions: [
             FilledButton(
               onPressed: notifier.acceptChanges,
@@ -249,6 +253,7 @@ class _CartContent extends ConsumerWidget {
         CartSummaryPanel(
           subtotal: overview.subtotal,
           readiness: readiness,
+          quantityAdjusted: overview.hasQuantityAdjustments,
           busy: paying || state.revalidating,
           onPay: onPay,
         ),

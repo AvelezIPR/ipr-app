@@ -78,6 +78,10 @@ final class ProductSummaryDto {
     this.availability,
     this.image,
     this.categorySlugs = const [],
+    this.hasVariants = false,
+    this.priceFrom,
+    this.minQuantity,
+    this.maxQuantity,
   });
 
   factory fromJson(Map<String, dynamic> json) {
@@ -111,6 +115,10 @@ final class ProductSummaryDto {
       categorySlugs: categories is List<dynamic>
           ? categories.whereType<String>().toList()
           : const [],
+      hasVariants: json['hasVariants'] == true,
+      priceFrom: json['priceFrom'],
+      minQuantity: json['minQuantity'],
+      maxQuantity: json['maxQuantity'],
     );
   }
 
@@ -127,4 +135,10 @@ final class ProductSummaryDto {
   final String? availability;
   final Object? image;
   final List<String> categorySlugs;
+
+  /// Producto con variaciones (contrato aditivo): se muestra «Desde $X».
+  final bool hasVariants;
+  final Object? priceFrom;
+  final Object? minQuantity;
+  final Object? maxQuantity;
 }

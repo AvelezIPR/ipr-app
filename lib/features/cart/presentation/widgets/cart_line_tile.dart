@@ -39,6 +39,12 @@ class CartLineTile extends StatelessWidget {
     final brand = view.brandName;
     final price = view.unitPrice;
     final subtotal = view.lineSubtotal;
+    final isPriceOnRequest =
+        price is OnRequest || view.status == CartLineStatus.priceOnRequest;
+    final showAdvisor =
+        isPriceOnRequest ||
+        view.status == CartLineStatus.outOfStock ||
+        view.status == CartLineStatus.onBackorder;
 
     return Card(
       margin: const EdgeInsets.symmetric(vertical: IprSpace.s1),
@@ -84,11 +90,13 @@ class CartLineTile extends StatelessWidget {
               const SizedBox(height: IprSpace.s2),
               CartNotice(icon: Icons.block, title: status, isError: true),
             ],
-            if (price is OnRequest && view.name != null) ...[
+            if (showAdvisor) ...[
               const SizedBox(height: IprSpace.s2),
               WhatsAppButton(
-                label: l10n.priceConsult,
-                message: _whatsAppMessage(l10n, view.name!, sku),
+                label: isPriceOnRequest
+                    ? l10n.priceConsult
+                    : l10n.sharedWhatsappAdvice,
+                message: _whatsAppMessage(l10n, name, sku),
                 filled: false,
                 expand: false,
               ),
@@ -106,6 +114,8 @@ class CartLineTile extends StatelessWidget {
                 CartQuantityStepper(
                   quantity: view.quantity,
                   productName: name,
+                  range: view.quantityRange,
+                  whatsAppMessage: _whatsAppMessage(l10n, name, sku),
                   onChanged: onQuantityChanged,
                 ),
                 IconButton(
@@ -150,6 +160,22 @@ class CartLineTile extends StatelessWidget {
   /// la disponibilidad, un aviso general.
   static String? _changeText(AppLocalizations l10n, CartLineChange? change) {
     if (change == null || !change.hasChange) return null;
+    final quantity = change.quantityChanged
+        ? l10n.cartLineQuantityAdjusted(
+            change.previousQuantity!,
+            change.currentQuantity!,
+          )
+        : null;
+    final other = _priceOrAvailabilityText(l10n, change);
+    if (quantity == null) return other;
+    return other == null ? quantity : '$quantity\n$other';
+  }
+
+  /// Aviso de precio o disponibilidad; `null` si solo cambió la cantidad.
+  static String? _priceOrAvailabilityText(
+    AppLocalizations l10n,
+    CartLineChange change,
+  ) {
     final previous = change.previousPrice;
     final current = change.currentPrice;
     if (change.priceChanged) {
@@ -166,7 +192,9 @@ class CartLineTile extends StatelessWidget {
         return l10n.cartLinePriceChangedFromNone(formatCop(current.amount));
       }
     }
-    return l10n.cartLineAvailabilityChanged;
+    return change.availabilityChanged || change.priceChanged
+        ? l10n.cartLineAvailabilityChanged
+        : null;
   }
 
   static String _whatsAppMessage(

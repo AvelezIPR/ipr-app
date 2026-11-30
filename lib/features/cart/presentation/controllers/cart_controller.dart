@@ -307,7 +307,7 @@ class CartController extends Notifier<CartState> {
         : CartCheckoutAttempt.blocked;
   }
 
-  Future<Result<CartValidation>> _revalidate() async {
+  Future<Result<CartValidation>> _revalidate({bool adjusted = false}) async {
     await _ready;
     final sent = state.cart;
     if (sent.isEmpty) {
@@ -332,10 +332,17 @@ class CartController extends Notifier<CartState> {
         state = state.copyWith(revalidating: false, validationFailure: failure);
       case Ok<CartValidation>(:final value):
         // Se aplica al carrito actual (pudo cambiar durante la espera).
+        final current = state.cart;
         final reconciled = reconcileCart(
-          cart: state.cart,
+          cart: current,
           validation: value,
           pending: state.changes,
+        );
+        // Si el servidor acotó alguna cantidad a sus límites, lo validado se
+        // calculó con otras cantidades que las que quedan: hay que volver a
+        // validar el carrito ya acotado (una sola vez, porque ya no cambia).
+        final quantitiesAdjusted = reconciled.cart.lines.any(
+          (line) => current.lineOf(line.productId)?.quantity != line.quantity,
         );
         state = state.copyWith(
           lines: reconciled.cart.lines,
@@ -348,6 +355,10 @@ class CartController extends Notifier<CartState> {
           clearFailure: true,
         );
         await _persist(reconciled.cart);
+        if (quantitiesAdjusted && !adjusted) {
+          final second = await _revalidate(adjusted: true);
+          return second;
+        }
     }
     return result;
   }

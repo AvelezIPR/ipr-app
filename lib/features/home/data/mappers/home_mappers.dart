@@ -6,6 +6,7 @@ import 'package:ipr_mobile/shared/domain/image_ref.dart';
 import 'package:ipr_mobile/shared/domain/money.dart';
 import 'package:ipr_mobile/shared/domain/price_status.dart';
 import 'package:ipr_mobile/shared/domain/product_summary.dart';
+import 'package:ipr_mobile/shared/domain/quantity_range.dart';
 import 'package:ipr_mobile/shared/domain/stock_status.dart';
 
 /// Extrae los elementos (objetos JSON) de `data`; `null` si `data` no es una
@@ -89,5 +90,16 @@ ProductSummary _product(ProductSummaryDto dto) {
     availability: StockStatus.fromContract(dto.availability),
     image: ImageRef.tryFromJson(dto.image),
     categorySlugs: dto.categorySlugs,
+    hasVariants: dto.hasVariants,
+    // Un precio 0 nunca se muestra (RF-012): se trata como ausente.
+    priceFrom: dto.hasVariants
+        ? _nonZero(Money.tryFromJson(dto.priceFrom))
+        : null,
+    quantityRange: QuantityRange.fromContract(
+      min: dto.minQuantity,
+      max: dto.maxQuantity,
+    ),
   );
 }
+
+Money? _nonZero(Money? money) => money == null || money.isZero ? null : money;

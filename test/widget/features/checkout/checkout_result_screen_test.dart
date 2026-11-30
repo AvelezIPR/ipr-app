@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ipr_mobile/core/errors/app_failure.dart';
 import 'package:ipr_mobile/core/network/result.dart';
 import 'package:ipr_mobile/core/storage/cache_store.dart';
 import 'package:ipr_mobile/features/checkout/data/repositories/cache_pending_checkout_store.dart';
@@ -199,6 +200,59 @@ void main() {
       );
       expect(find.text('Pedido número 1001'), findsOneWidget);
       expect(find.textContaining('999'), findsNothing);
+    });
+
+    // Paso 2 de TC-078: el enlace trae el número de un pedido de OTRO cliente.
+    // El servidor no devuelve datos (awaiting_order o 404) y la app muestra un
+    // mensaje genérico, sin el número ajeno ni confirmar que el pedido existe.
+    const foreignOrderLink = '$_resultRoute?order=2002&status=paid';
+    const awaitingResult = CheckoutFlowState(
+      phase: CheckoutPhase.awaitingResult,
+      checkoutRef: refA,
+    );
+
+    testWidgets('pedido ajeno (awaiting_order): sin pedido, sin el número', (
+      tester,
+    ) async {
+      final repo = FakeCheckoutRepository()
+        ..statusResults.add(Ok(awaitingStatus()));
+      final h = await pumpCheckout(
+        tester,
+        start: foreignOrderLink,
+        repo: repo,
+        seed: awaitingResult,
+      );
+      expect(repo.statusCalls, isNotEmpty);
+      expect(repo.statusCalls, everyElement(refA));
+      expect(find.text('No encontramos un pedido'), findsOneWidget);
+      expect(find.text('Pago confirmado'), findsNothing);
+      expect(find.textContaining('2002'), findsNothing);
+      expect(find.textContaining('Pedido número'), findsNothing);
+      expect(h.cart.clearCalls, 0);
+    });
+
+    testWidgets('pedido ajeno (404): ni éxito ni fallo, y sin revelar nada', (
+      tester,
+    ) async {
+      final repo = FakeCheckoutRepository()
+        ..statusResults.add(const Err(NotFound()));
+      final h = await pumpCheckout(
+        tester,
+        start: foreignOrderLink,
+        repo: repo,
+        seed: awaitingResult,
+      );
+      expect(repo.statusCalls, isNotEmpty);
+      expect(repo.statusCalls, everyElement(refA));
+      expect(find.text('Pago confirmado'), findsNothing);
+      expect(find.text('El pago no se completó'), findsNothing);
+      expect(find.textContaining('2002'), findsNothing);
+      expect(find.textContaining('Pedido número'), findsNothing);
+      // Mensaje genérico: no dice que el pedido exista ni que sea de otra persona.
+      expect(find.textContaining('otro cliente'), findsNothing);
+      expect(find.textContaining('no te pertenece'), findsNothing);
+      expect(find.textContaining('404'), findsNothing);
+      expect(h.cart.clearCalls, 0);
     });
 
     testWidgets('pistas basura no rompen la pantalla', (tester) async {

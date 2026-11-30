@@ -27,7 +27,9 @@ final class CartReconciliation {
 ///   valor original se descarta.
 /// * Las líneas sin instantánea previa no generan aviso (no hay con qué
 ///   comparar).
-/// * Cantidades: mandan las locales; el servidor no las cambia.
+/// * Cantidades: mandan las locales, pero [Cart.withSnapshots] las acota al
+///   rango vigente del servidor (recorta al nuevo `maxQuantity` o eleva al
+///   `minQuantity` si los límites del producto cambiaron).
 CartReconciliation reconcileCart({
   required Cart cart,
   required CartValidation validation,
@@ -52,7 +54,19 @@ CartReconciliation reconcileCart({
     final previousPrice = before?.previousPrice ?? line.snapshot?.price;
     final previousAvailability =
         before?.previousAvailability ?? line.snapshot?.availability;
-    if (previousPrice == null && previousAvailability == null) continue;
+
+    // La cantidad se acota al rango vigente: si cambia, se avisa. Si el usuario
+    // ya la modificó desde el aviso anterior, ese aviso queda atrás.
+    final currentQuantity = fresh.quantityRange.clamp(line.quantity);
+    final previousQuantity = before?.currentQuantity == line.quantity
+        ? before?.previousQuantity
+        : line.quantity;
+
+    if (previousPrice == null &&
+        previousAvailability == null &&
+        previousQuantity == currentQuantity) {
+      continue;
+    }
 
     final change = CartLineChange(
       productId: line.productId,
@@ -60,6 +74,8 @@ CartReconciliation reconcileCart({
       currentPrice: fresh.price,
       previousAvailability: previousAvailability,
       currentAvailability: fresh.availability,
+      previousQuantity: previousQuantity,
+      currentQuantity: currentQuantity,
     );
     if (change.hasChange) changes[line.productId] = change;
   }

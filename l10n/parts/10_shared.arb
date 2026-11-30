@@ -1,4 +1,10 @@
 {
+  "sharedProductViewOptions": "Ver opciones",
+  "sharedMaxQuantityNotice": "Máximo {max, plural, =1{1 unidad} other{{max} unidades}} por producto. Para más, habla con un asesor.",
+  "@sharedMaxQuantityNotice": { "placeholders": { "max": { "type": "int" } } },
+  "sharedMaxQuantityAdvisor": "WhatsApp",
+  "sharedMaxQuantityAdvisorSemantics": "Hablar con un asesor por WhatsApp sobre {name}",
+  "@sharedMaxQuantityAdvisorSemantics": { "placeholders": { "name": { "type": "String" } } },
   "sharedProductSku": "SKU {sku}",
   "@sharedProductSku": { "placeholders": { "sku": { "type": "String" } } },
   "sharedProductCardSemantics": "{name}. {brand}. SKU {sku}. {price}. {stock}.",
@@ -20,6 +26,7 @@
   "sharedWhatsappCall": "Llamar a la línea de atención",
   "sharedWhatsappWeb": "Abrir WhatsApp en el navegador",
   "sharedWhatsappClose": "Cerrar",
+  "sharedWhatsappCallFailed": "No pudimos abrir el marcador del teléfono. Escribe el número en tu teléfono para llamar.",
   "sharedWhatsappAdvice": "Asesoría por WhatsApp",
   "sharedWhatsappQuote": "Cotizar por WhatsApp",
 

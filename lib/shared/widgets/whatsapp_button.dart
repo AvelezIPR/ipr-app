@@ -46,6 +46,10 @@ Future<void> openWhatsApp(
   if (opened || !context.mounted) return;
 
   final dial = ref.read(remoteConfigProvider).config.phoneDial;
+  // Se toman antes de abrir el diálogo: el aviso de la llamada se muestra
+  // cuando el diálogo ya se cerró y quizá la pantalla ya no está montada.
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final callFailed = AppLocalizations.of(context).sharedWhatsappCallFailed;
   await showDialog<void>(
     context: context,
     builder: (dialogContext) {
@@ -57,8 +61,14 @@ Future<void> openWhatsApp(
           if (dial != null && dial.isNotEmpty)
             TextButton(
               onPressed: () {
-                unawaited(launcher.open(Uri(scheme: 'tel', path: dial)));
                 Navigator.of(dialogContext).pop();
+                unawaited(
+                  _call(launcher, dial, () {
+                    messenger?.showSnackBar(
+                      SnackBar(content: Text(callFailed)),
+                    );
+                  }),
+                );
               },
               child: Text(l10n.sharedWhatsappCall),
             ),
@@ -81,6 +91,17 @@ Future<void> openWhatsApp(
       );
     },
   );
+}
+
+/// Llama a [dial]; si el dispositivo no puede (p. ej. una tableta sin
+/// telefonía), lo dice con [onFailed] en vez de no hacer nada.
+Future<void> _call(
+  ExternalLauncher launcher,
+  String dial,
+  VoidCallback onFailed,
+) async {
+  final opened = await launcher.open(Uri(scheme: 'tel', path: dial));
+  if (!opened) onFailed();
 }
 
 /// Botón que abre WhatsApp con un mensaje prellenado. Un solo objetivo táctil

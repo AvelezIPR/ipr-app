@@ -17,6 +17,10 @@
   "@cartChangedBannerTitle": { "placeholders": { "count": { "type": "int" } } },
   "cartChangedBannerBody": "Revisa los precios nuevos y acéptalos para poder pagar.",
   "cartChangedBannerAction": "Ajustar",
+  "cartChangedBannerTitleGeneric": "{count, plural, =1{Cambió 1 producto de tu carrito} other{Cambiaron {count} productos de tu carrito}}",
+  "@cartChangedBannerTitleGeneric": { "placeholders": { "count": { "type": "int" } } },
+  "cartChangedBannerBodyGeneric": "Revisa los cambios de precio o de cantidad y acéptalos para poder pagar.",
+  "cartPayHintChangesGeneric": "Acepta los cambios (Ajustar) para continuar.",
 
   "cartLineUnnamed": "Producto (ref. {id})",
   "@cartLineUnnamed": { "placeholders": { "id": { "type": "int" } } },
@@ -33,6 +37,10 @@
   "cartLinePriceChangedFromNone": "Precio actualizado: ahora {current}",
   "@cartLinePriceChangedFromNone": { "placeholders": { "current": { "type": "String" } } },
   "cartLineAvailabilityChanged": "La disponibilidad de este producto cambió.",
+  "cartLineQuantityAdjusted": "Cantidad ajustada a los límites del producto: antes {previous}, ahora {current}",
+  "@cartLineQuantityAdjusted": {
+    "placeholders": { "previous": { "type": "int" }, "current": { "type": "int" } }
+  },
 
   "cartStatusOutOfStock": "Agotado: quítalo para poder pagar",
   "cartStatusOnBackorder": "Bajo pedido: no se puede comprar en la app",
