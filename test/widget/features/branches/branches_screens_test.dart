@@ -171,6 +171,43 @@ void main() {
     );
   });
 
+  group('TC-100 · AC-072-5 · Sedes ante 500, 503, 504 y tiempo agotado', () {
+    final failures = <String, AppFailure>{
+      '500': const ServerFailure(),
+      '503 con Retry-After': const ServiceUnavailable(retryAfter: 30),
+      '504': const ServiceUnavailable(code: 'gateway_timeout'),
+      'tiempo agotado': const RequestTimeout(),
+    };
+
+    for (final entry in failures.entries) {
+      testWidgets(
+        '${entry.key}: mensaje en español, Reintentar y recuperación sin cerrar',
+        (tester) async {
+          final repo = _FakeBranchesRepository()
+            ..onStores = () => Err(entry.value);
+          await _pumpBranches(tester, repo: repo);
+
+          expect(find.text('Reintentar'), findsOneWidget);
+          expect(find.text('QA-SEDE-1 Centro'), findsNothing);
+          // Nada de códigos HTTP ni jerga técnica.
+          expect(find.textContaining('500'), findsNothing);
+          expect(find.textContaining('503'), findsNothing);
+          expect(find.textContaining('504'), findsNothing);
+          expect(find.textContaining('HTTP'), findsNothing);
+          expect(tester.takeException(), isNull);
+
+          repo.onStores = () =>
+              Ok(BranchesSnapshot(branches: _fixtureBranches()));
+          await tester.tap(find.text('Reintentar'));
+          await tester.pump();
+          await tester.pump();
+          expect(find.text('QA-SEDE-1 Centro'), findsOneWidget);
+          expect(find.text('Reintentar'), findsNothing);
+        },
+      );
+    }
+  });
+
   group(
     'TC-125 · Ficha de sede: omitir faltantes, Llamar, WhatsApp y Cómo llegar',
     () {
