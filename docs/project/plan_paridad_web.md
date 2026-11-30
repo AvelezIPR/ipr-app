@@ -15,7 +15,7 @@
 
 1. **HECHO** — La app ya cubre el núcleo transaccional de la web: Inicio, árbol de categorías desplegable, listados con filtros, búsqueda, ficha, carrito, checkout con ticket, cuenta, pedidos, sedes, PQRS, liquidaciones y calculadora BTU (apagada por D-08). Visualmente se acercó a la web (tokens, hero, banda de cifras, tarjetas).
 2. **HECHO** — La web, en cambio, tiene piezas que la app **no tiene**: productos variables, carrusel de campañas, landings de marca ricas, contenido editorial (blog, RSE, capacitaciones, quiénes somos), directorio comercial y mapa de sedes.
-3. **HECHO** — El BFF `/mobile/v1` **no existe todavía** en `ipr-frontend` (sin coincidencias de `mobile/v1` en `src/` ni `wp-snippets/`). Todo lo de este plan que necesite datos nuevos es un cambio de contrato antes que de pantalla (ADR-001: la app solo habla con `/mobile/v1`).
+3. **HECHO** — El BFF `/mobile/v1` **existe en una rama de `ipr-frontend`, no en `main`**: `feat/mobile-v1-bff-wave1`, commit `6cac9d7` (24 endpoints en `src/app/mobile/v1/`, `src/lib/mobile/`, `wp-snippets/ipr-mobile-auth.php` y `ipr-cart-handoff.php` ampliado). No está integrado ni desplegado (`deploy.yml` solo despliega desde `main`), así que la app aún no puede hablar con un servidor real. *(Corrección: la versión anterior de este punto decía que no existía; se verificó con `git branch` y `git merge-base` el 2026-11-30. Detalle y discrepancias en [bff_entrega_paridad.md](bff_entrega_paridad.md).)* Todo lo de este plan que necesite datos nuevos sigue siendo un cambio de contrato antes que de pantalla (ADR-001: la app solo habla con `/mobile/v1`).
 4. **PROPUESTA** — Cuatro olas, ordenadas por impacto en ventas y por dependencia: **Ola 1** compra y catálogo (variables, orden de categorías, enlaces profundos), **Ola 2** portada y campañas, **Ola 3** marcas y ayuda técnica, **Ola 4** contenido editorial (fase 2).
 5. **PROPUESTA** — Para lo editorial y las mecánicas de campaña (ruleta, raspa), **abrir la web en navegador seguro primero** y volver nativo solo lo que se use de verdad.
 
@@ -236,7 +236,7 @@ Cualquier cambio de alcance (D-W01..W03) modifica [scope.md](../01_business/scop
 | Qué | Por qué está abierto | Quién lo desbloquea |
 |---|---|---|
 | **W1-03 enlaces profundos** | Amplía un control de seguridad aprobado (CR-001); falta D-14 (dominio y huellas de firma). | Seguridad + responsable técnico (D-W07). |
-| **BFF `/mobile/v1` real y cambios de WordPress** | No existe en `ipr-frontend`. Contratos listos para implementar: variantes (`variantAxes`, `variants`, `hasVariants`, `priceFrom`), límites de cantidad (`minQuantity`/`maxQuantity` desde `ipr_disponibilidad`), `/config` → `home` y `contact.engineering.specialties`, `GET /brands/{slug}`, orden de `GET /categories`, y `variationId` en `ipr-cart-handoff.php`. | Responsable técnico del sitio (ADR-001 C1) y staging (C2). |
+| **BFF `/mobile/v1` real y cambios de WordPress** | **Implementado en la rama `feat/mobile-v1-bff-wave1` de `ipr-frontend` (`6cac9d7`), sin integrar a `main` ni desplegar**; falta instalar los snippets de WordPress, activar los interruptores de entorno y cerrar las discrepancias de [bff_entrega_paridad.md](bff_entrega_paridad.md). Campos cubiertos: variantes (`variantAxes`, `variants`, `hasVariants`, `priceFrom`), límites de cantidad (`minQuantity`/`maxQuantity` desde `ipr_disponibilidad`), `/config` → `home` y `contact.engineering.specialties`, `GET /brands/{slug}`, orden de `GET /categories`, y `variationId` en `ipr-cart-handoff.php`. | Responsable técnico del sitio (ADR-001 C1) y staging (C2). |
 | **W2-05** (botón flotante, modo oscuro) | Choca con AC-005 y espera APR-03 / D-W05. | Marketing. |
 | **Fuente de las cifras institucionales** | D-W06. | Marketing. |
 | **Calculadora BTU** | La fórmula coincide con la web, pero la validación oficial es de Ingeniería (D-08) y el texto «¿Cómo calculamos?» de la web está desactualizado. | Ingeniería IPR. |
@@ -256,7 +256,7 @@ Cualquier cambio de alcance (D-W01..W03) modifica [scope.md](../01_business/scop
 
 | ID | Riesgo | Mitigación |
 |---|---|---|
-| RK-W1 | El BFF no existe: toda la fase W depende de PT-05/06 y de staging. | Diseñar contra el BFF simulado y fijar el contrato primero. |
+| RK-W1 | El BFF existe solo en una rama sin integrar ni desplegar: la fase W depende de integrarlo a `main`, de PT-05/06 y de staging. | Diseñar contra el BFF simulado y fijar el contrato primero. |
 | RK-W2 | **Variables**: cambian carrito, ticket y pedidos (id de variación) y la web aún pilota un grupo. | Fallback no comprable (§5); contract tests; esperar más grupos convertidos. |
 | RK-W3 | **Deriva web ↔ app** (la web cambia rápido: reestructuración del 18-nov). | Orden y reglas en el servidor, no en la app; pruebas de contrato. |
 | RK-W4 | **Alcance**: 12 landings y editorial pueden desbordar al equipo. | Plantilla única; enlaces a la web primero (D-W03/W04). |
