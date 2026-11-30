@@ -21,7 +21,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Solo texto plano: el servidor no envía HTML, así que no hay nada que
 /// sanear ni ejecutar. Un destino que hoy no se puede ofrecer (p. ej. la
-/// calculadora apagada) oculta su bloque de acción.
+/// calculadora apagada) oculta su bloque de acción; en la portada solo se
+/// oculta el botón, no el título, la imagen ni el texto.
 class BrandLandingBlocks extends ConsumerWidget {
   const new({required this.landing, super.key});
 
@@ -32,11 +33,12 @@ class BrandLandingBlocks extends ConsumerWidget {
     final btuEnabled = ref.watch(
       remoteConfigProvider.select((s) => s.config.btuCalculatorEnabled),
     );
-    final blocks = [
+    // (bloque, ¿su destino se puede ofrecer hoy?)
+    final blocks = <(BrandBlock, bool)>[
       for (final block in landing.blocks)
-        if (block.target == null ||
-            isHomeTargetAvailable(block.target!, btuEnabled: btuEnabled))
-          block,
+        if (_available(block, btuEnabled: btuEnabled) ||
+            block.type == BrandBlockType.hero)
+          (block, _available(block, btuEnabled: btuEnabled)),
     ];
     if (blocks.isEmpty) return const SizedBox.shrink();
     return Padding(
@@ -49,9 +51,12 @@ class BrandLandingBlocks extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final block in blocks) ...[
+          for (final (block, targetAvailable) in blocks) ...[
             switch (block.type) {
-              BrandBlockType.hero => _HeroBlock(block: block),
+              BrandBlockType.hero => _HeroBlock(
+                block: block,
+                showCta: targetAvailable,
+              ),
               BrandBlockType.text => _TextBlock(block: block),
               BrandBlockType.highlights => _HighlightsBlock(block: block),
               BrandBlockType.faq => _FaqBlock(block: block),
@@ -64,6 +69,10 @@ class BrandLandingBlocks extends ConsumerWidget {
     );
   }
 }
+
+bool _available(BrandBlock block, {required bool btuEnabled}) =>
+    block.target == null ||
+    isHomeTargetAvailable(block.target!, btuEnabled: btuEnabled);
 
 class _Title extends StatelessWidget {
   const new(this.text);
@@ -81,9 +90,12 @@ class _Title extends StatelessWidget {
 }
 
 class _HeroBlock extends ConsumerWidget {
-  const new({required this.block});
+  const new({required this.block, required this.showCta});
 
   final BrandBlock block;
+
+  /// Falso si el destino del botón hoy no se puede ofrecer.
+  final bool showCta;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -144,7 +156,7 @@ class _HeroBlock extends ConsumerWidget {
                   ),
                 ),
               ],
-              if (block.hasCta) ...[
+              if (block.hasCta && showCta) ...[
                 const SizedBox(height: IprSpace.s4),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(

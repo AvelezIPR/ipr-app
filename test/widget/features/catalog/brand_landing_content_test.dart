@@ -188,6 +188,28 @@ void main() {
       expect(find.text('Texto visible.'), findsOneWidget);
     });
 
+    testWidgets(
+      'B4 · una portada con destino apagado conserva título y texto, sin botón',
+      (tester) async {
+        serveLanding([
+          {
+            'type': 'hero',
+            'title': 'Midea en IPR',
+            'subtitle': 'Climatización para tu proyecto.',
+            'ctaLabel': 'Abrir calculadora',
+            'target': {'kind': 'calculator'},
+          },
+          {'type': 'text', 'body': 'Texto visible.'},
+        ]);
+        await pump(tester);
+        expect(find.text('Midea en IPR'), findsOneWidget);
+        expect(find.text('Climatización para tu proyecto.'), findsOneWidget);
+        expect(find.text('Texto visible.'), findsOneWidget);
+        // Solo desaparece el botón cuyo destino hoy no se ofrece.
+        expect(find.text('Abrir calculadora'), findsNothing);
+      },
+    );
+
     testWidgets('los títulos de los bloques se anuncian como encabezados', (
       tester,
     ) async {

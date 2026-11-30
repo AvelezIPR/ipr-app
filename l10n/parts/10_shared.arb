@@ -26,6 +26,7 @@
   "sharedWhatsappCall": "Llamar a la línea de atención",
   "sharedWhatsappWeb": "Abrir WhatsApp en el navegador",
   "sharedWhatsappClose": "Cerrar",
+  "sharedWhatsappCallFailed": "No pudimos abrir el marcador del teléfono. Escribe el número en tu teléfono para llamar.",
   "sharedWhatsappAdvice": "Asesoría por WhatsApp",
   "sharedWhatsappQuote": "Cotizar por WhatsApp",
 

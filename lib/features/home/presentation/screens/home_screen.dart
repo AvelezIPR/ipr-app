@@ -66,9 +66,13 @@ class HomeScreen extends ConsumerWidget {
     // Contenido de la portada que entrega el servidor (W2): se muestra solo lo
     // que se puede ofrecer ahora (p. ej. sin la calculadora si está apagada).
     final home = ref.watch(remoteConfigProvider.select((s) => s.config.home));
+    // Un banner sin imagen que se pueda cargar (host fuera de la lista
+    // permitida) sería una diapositiva vacía pero pulsable: no se ofrece.
+    final mediaPolicy = ref.watch(mediaHostPolicyProvider);
     final banners = [
       for (final banner in home.banners)
-        if (isHomeTargetAvailable(banner.target, btuEnabled: btuEnabled))
+        if (isHomeTargetAvailable(banner.target, btuEnabled: btuEnabled) &&
+            mediaPolicy.isAllowed(banner.imageUrl))
           banner,
     ];
     final stats = [

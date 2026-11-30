@@ -134,6 +134,11 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(launcher.opened, hasLength(2));
+        // Si la llamada sí se abre no hay aviso de fallo.
+        expect(
+          find.textContaining('No pudimos abrir el marcador'),
+          findsNothing,
+        );
         // `tel:` deja el número escrito en el marcador; marcar lo decide la
         // persona (la app no usa esquemas de llamada directa).
         expect(launcher.opened.last.toString(), 'tel:+576043604440');
@@ -159,6 +164,14 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text(_failedTitle), findsNothing);
         expect(find.text('Unidad condensadora especial'), findsWidgets);
+        // Mensaje claro: no se queda sin decir nada (TC-057, resultado esperado).
+        expect(
+          find.text(
+            'No pudimos abrir el marcador del teléfono. '
+            'Escribe el número en tu teléfono para llamar.',
+          ),
+          findsOneWidget,
+        );
 
         // Sigue siendo posible volver a intentarlo.
         launcher.result = false;

@@ -17,25 +17,25 @@ import 'home_harness.dart';
 
 const _tall = Size(360, 4000);
 
-const _web = 'https://iprpartesyrepuestos.com/jugada-samsung';
+const _web = 'https://staging.invalid/jugada-samsung';
 
 const _banners = [
   HomeBanner(
     id: 'jugada-samsung',
     alt: 'Jugada Navideña Samsung X IPR: gana premios este diciembre',
-    imageUrl: 'https://iprpartesyrepuestos.com/slider-main/a.webp',
+    imageUrl: 'https://staging.invalid/slider-main/a.webp',
     target: HomeTarget(HomeTargetKind.web, _web),
   ),
   HomeBanner(
     id: 'fiberglass',
     alt: 'Fiberglass Isover: gana una bicicleta eléctrica',
-    imageUrl: 'https://iprpartesyrepuestos.com/slider-main/b.webp',
+    imageUrl: 'https://staging.invalid/slider-main/b.webp',
     target: HomeTarget(HomeTargetKind.brand, 'fiberglass'),
   ),
   HomeBanner(
     id: 'addi',
     alt: 'Compra ahora y paga después con Addi',
-    imageUrl: 'https://iprpartesyrepuestos.com/slider-main/c.webp',
+    imageUrl: 'https://staging.invalid/slider-main/c.webp',
     target: HomeTarget(
       HomeTargetKind.whatsapp,
       'Hola IPR, quiero pagar con Addi',
@@ -76,7 +76,7 @@ const _highlights = [
     cta: 'Ver capacitaciones',
     target: HomeTarget(
       HomeTargetKind.web,
-      'https://iprpartesyrepuestos.com/capacitaciones',
+      'https://staging.invalid/capacitaciones',
     ),
   ),
 ];
@@ -140,6 +140,43 @@ void main() {
       await _pump(tester, HomeContent.empty);
       expect(find.byTooltip('Campaña siguiente'), findsNothing);
       expect(find.byTooltip('Campaña anterior'), findsNothing);
+    });
+
+    testWidgets('B2 · un banner con la imagen en un host no permitido no se '
+        'ofrece (sin diapositiva vacía pero pulsable)', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        const HomeContent(
+          banners: [
+            HomeBanner(
+              id: 'foraneo',
+              alt: 'Campaña con imagen de otro dominio',
+              imageUrl: 'https://imagenes-ajenas.example/slider/x.webp',
+              target: HomeTarget(HomeTargetKind.web, _web),
+            ),
+            HomeBanner(
+              id: 'fiberglass',
+              alt: 'Fiberglass Isover: gana una bicicleta eléctrica',
+              imageUrl: 'https://staging.invalid/slider-main/b.webp',
+              target: HomeTarget(HomeTargetKind.brand, 'fiberglass'),
+            ),
+          ],
+        ),
+      );
+      expect(
+        find.bySemanticsLabel('Campaña con imagen de otro dominio'),
+        findsNothing,
+      );
+      // Queda la campaña válida, y como es la única no hay botones.
+      expect(
+        find.bySemanticsLabel(
+          'Fiberglass Isover: gana una bicicleta eléctrica',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('Campaña siguiente'), findsNothing);
+      handle.dispose();
     });
 
     testWidgets('con una sola campaña no hay botones ni indicador', (
@@ -226,6 +263,55 @@ void main() {
       expect(launcher.opened.single.toString(), _web);
     });
 
+    group('B1 · el destino web solo abre el dominio de IPR', () {
+      Future<FakeExternalLauncher> tapBannerTo(
+        WidgetTester tester,
+        String url,
+      ) async {
+        final launcher = FakeExternalLauncher();
+        await _pump(
+          tester,
+          HomeContent(
+            banners: [
+              HomeBanner(
+                id: 'web',
+                alt: 'Campaña web',
+                imageUrl: 'https://staging.invalid/slider-main/a.webp',
+                target: HomeTarget(HomeTargetKind.web, url),
+              ),
+            ],
+          ),
+          launcher: launcher,
+        );
+        await tester.tap(find.byType(PageView));
+        await tester.pump();
+        await tester.pump();
+        return launcher;
+      }
+
+      testWidgets('un subdominio del sitio sí se abre', (tester) async {
+        final launcher = await tapBannerTo(
+          tester,
+          'https://www.staging.invalid/x',
+        );
+        expect(launcher.opened.single.host, 'www.staging.invalid');
+      });
+
+      for (final url in [
+        'https://wa.me/573009998877',
+        'https://api.whatsapp.com/send?phone=573009998877',
+        'https://www.google.com/maps/search/?api=1&query=x',
+        'https://staging.invalid.otro.example/x',
+        'https://evilstaging.invalid/x',
+      ]) {
+        testWidgets('$url no se abre y se avisa', (tester) async {
+          final launcher = await tapBannerTo(tester, url);
+          expect(launcher.opened, isEmpty);
+          expect(find.text('No pudimos abrir el enlace.'), findsOneWidget);
+        });
+      }
+    });
+
     testWidgets('si el enlace web no se puede abrir, lo dice', (tester) async {
       final launcher = FakeExternalLauncher(result: false);
       await _pump(
@@ -262,7 +348,7 @@ void main() {
         HomeBanner(
           id: 'btu',
           alt: 'Calcula tus BTU',
-          imageUrl: 'https://iprpartesyrepuestos.com/x.webp',
+          imageUrl: 'https://staging.invalid/x.webp',
           target: HomeTarget(HomeTargetKind.calculator),
         ),
       ],
@@ -470,7 +556,7 @@ void main() {
       await tester.pump();
       expect(
         launcher.opened.single.toString(),
-        'https://iprpartesyrepuestos.com/capacitaciones',
+        'https://staging.invalid/capacitaciones',
       );
     });
 
