@@ -225,6 +225,24 @@ Cualquier cambio de alcance (D-W01..W03) modifica [scope.md](../01_business/scop
 
 ---
 
+## 7.1 Estado al 2026-11-30
+
+**Salud del repositorio (rama `feat/paridad-web-olas-1-3`, HEAD `1518e92`):** formato, análisis, reglas de capas, l10n, configuración pública y fixtures en verde; **2.463 pruebas pasan, 0 fallan** (incluida `ST-127` tras quitar de `config/dev.json` el host compartido con prod); cobertura sobre los umbrales.
+
+**Hecho por el equipo después de las olas 1–3** (commit `1518e92`, «paridad completa con la web»): sugerencias de búsqueda con el total de coincidencias («Ver todos los resultados para “x” (N)»); pantalla de Liquidaciones con banner y WhatsApp; categoría sin productos en línea con bloque comercial por WhatsApp y subcategorías; árbol del Catálogo de tres ramas (Aire, Refrigeración, Ventilación) y `productCount` en categorías; selección de variantes con las reglas de la ficha web (`VariantProvider.tsx`: preselección y limpieza de ejes incompatibles); «Máximo en el carrito»; endurecimiento del depurador de datos personales (`DEF-005`); pruebas E2E del BFF simulado (`TC-033`, `TC-044`, `TC-088`, `TC-091`).
+
+**Abierto — ninguno es trabajo que se pueda cerrar solo con código de la app:**
+
+| Qué | Por qué está abierto | Quién lo desbloquea |
+|---|---|---|
+| **W1-03 enlaces profundos** | Amplía un control de seguridad aprobado (CR-001); falta D-14 (dominio y huellas de firma). | Seguridad + responsable técnico (D-W07). |
+| **BFF `/mobile/v1` real y cambios de WordPress** | No existe en `ipr-frontend`. Contratos listos para implementar: variantes (`variantAxes`, `variants`, `hasVariants`, `priceFrom`), límites de cantidad (`minQuantity`/`maxQuantity` desde `ipr_disponibilidad`), `/config` → `home` y `contact.engineering.specialties`, `GET /brands/{slug}`, orden de `GET /categories`, y `variationId` en `ipr-cart-handoff.php`. | Responsable técnico del sitio (ADR-001 C1) y staging (C2). |
+| **W2-05** (botón flotante, modo oscuro) | Choca con AC-005 y espera APR-03 / D-W05. | Marketing. |
+| **Fuente de las cifras institucionales** | D-W06. | Marketing. |
+| **Calculadora BTU** | La fórmula coincide con la web, pero la validación oficial es de Ingeniería (D-08) y el texto «¿Cómo calculamos?» de la web está desactualizado. | Ingeniería IPR. |
+| **Ola 4 editorial** | Decidido: **fuera del alcance** (D-W03). | — |
+| **Calidad** | `DEF-008` (marcadores `REEMPLAZAR_*` de App Links, D-14 y SPK-01), sin `integration_test/` ni goldens más allá del sistema de diseño; staging, CI de dispositivos y pentest. | Equipo + TI. |
+
 ## 8. Orden de ejecución y puertas
 
 1. **Ola 0 (ya)** — Consolidar lo hecho: commit del trabajo visual y del árbol, y decidir `config/dev.json`/`ST-127`.
