@@ -47,6 +47,7 @@ class ProductResults extends ConsumerStatefulWidget {
     required this.mode,
     super.key,
     this.header,
+    this.onRefreshed,
     this.showHeaderWhenEmpty = true,
     this.categoryName,
     this.subcategories = const [],
@@ -58,6 +59,10 @@ class ProductResults extends ConsumerStatefulWidget {
   /// Contenido que va **dentro** del desplazamiento, antes de los filtros y de
   /// los productos (p. ej. el contenido editorial de una marca, W3-01).
   final Widget? header;
+
+  /// Se invoca al arrastrar para recargar, para que quien aporta la [header]
+  /// pueda recargar también su contenido.
+  final VoidCallback? onRefreshed;
 
   /// Si la cabecera se conserva visible cuando el listado está vacío.
   final bool showHeaderWhenEmpty;
@@ -138,7 +143,10 @@ class _ProductResultsState extends ConsumerState<ProductResults> {
           if (mounted) _maybeLoadMore();
         });
         return RefreshIndicator(
-          onRefresh: _controller.refresh,
+          onRefresh: () {
+            widget.onRefreshed?.call();
+            return _controller.refresh();
+          },
           child: CustomScrollView(
             controller: _scroll,
             physics: const AlwaysScrollableScrollPhysics(),

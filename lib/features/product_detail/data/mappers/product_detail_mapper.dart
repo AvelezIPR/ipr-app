@@ -65,8 +65,22 @@ extension ProductDetailMapper on ProductDetailDto {
             ],
           ),
       ],
-      variants: [for (final variant in variants) variant.toEntity()],
+      variants: [
+        for (final variant in variants)
+          if (_matchesAxes(variant)) variant.toEntity(),
+      ],
     );
+  }
+
+  /// Una variación solo vale si su selección está expresada con los ejes del
+  /// producto. Una sin selección, o con un eje que no existe, se descarta: de
+  /// lo contrario valdría como comodín para cualquier opción y se añadiría al
+  /// carrito otra variación (otro id, SKU y precio) que la elegida.
+  bool _matchesAxes(VariantDto variant) {
+    if (variantAxes.isEmpty) return true;
+    if (variant.selection.isEmpty) return false;
+    final slugs = {for (final axis in variantAxes) axis.slug};
+    return variant.selection.keys.every(slugs.contains);
   }
 }
 

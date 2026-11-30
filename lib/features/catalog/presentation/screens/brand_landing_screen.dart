@@ -126,6 +126,8 @@ class _BrandLandingScreenState extends ConsumerState<BrandLandingScreen> {
             child: ProductResults(
               scope: _scope,
               mode: ResultsMode.brand,
+              onRefreshed: () =>
+                  ref.invalidate(brandLandingProvider(widget.slug)),
               header: landing == null
                   ? null
                   : BrandLandingBlocks(landing: landing),

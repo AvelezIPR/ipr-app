@@ -27,6 +27,8 @@ final class CartLineChange {
     this.currentPrice,
     this.previousAvailability,
     this.currentAvailability,
+    this.previousQuantity,
+    this.currentQuantity,
   });
 
   final int productId;
@@ -34,6 +36,11 @@ final class CartLineChange {
   final PriceStatus? currentPrice;
   final StockStatus? previousAvailability;
   final StockStatus? currentAvailability;
+
+  /// Cantidad que el usuario había elegido y la que quedó tras acotarla a los
+  /// límites vigentes del producto (W1-06): nunca se cambia en silencio.
+  final int? previousQuantity;
+  final int? currentQuantity;
 
   bool get priceChanged =>
       previousPrice != null &&
@@ -45,11 +52,18 @@ final class CartLineChange {
       currentAvailability != null &&
       previousAvailability != currentAvailability;
 
-  bool get hasChange => priceChanged || availabilityChanged;
+  bool get quantityChanged =>
+      previousQuantity != null &&
+      currentQuantity != null &&
+      previousQuantity != currentQuantity;
 
-  /// El usuario debe aceptarlo antes de poder pagar.
+  bool get hasChange => priceChanged || availabilityChanged || quantityChanged;
+
+  /// El usuario debe aceptarlo antes de poder pagar: un precio o una cantidad
+  /// distintos cambian lo que va a pagar.
   bool get requiresAcknowledgement =>
-      CartChangePolicy.requireAcknowledgementOfPriceChange && priceChanged;
+      (CartChangePolicy.requireAcknowledgementOfPriceChange && priceChanged) ||
+      quantityChanged;
 
   @override
   bool operator ==(Object other) =>
@@ -58,7 +72,9 @@ final class CartLineChange {
       other.previousPrice == previousPrice &&
       other.currentPrice == currentPrice &&
       other.previousAvailability == previousAvailability &&
-      other.currentAvailability == currentAvailability;
+      other.currentAvailability == currentAvailability &&
+      other.previousQuantity == previousQuantity &&
+      other.currentQuantity == currentQuantity;
 
   @override
   int get hashCode => Object.hash(
@@ -67,6 +83,8 @@ final class CartLineChange {
     currentPrice,
     previousAvailability,
     currentAvailability,
+    previousQuantity,
+    currentQuantity,
   );
 }
 
@@ -224,8 +242,16 @@ final class CartOverview {
   final List<CartLineView> lines;
   final CartSubtotal subtotal;
 
-  /// Líneas con un cambio de precio por aceptar (RF-050).
+  /// Líneas con un cambio de precio o de cantidad por aceptar (RF-050).
   final List<int> pendingAcknowledgements;
+
+  /// Si entre los cambios por aceptar hay alguna cantidad ajustada por el
+  /// servidor: los textos dejan de hablar solo de «precio».
+  bool get hasQuantityAdjustments => lines.any(
+    (view) =>
+        pendingAcknowledgements.contains(view.productId) &&
+        (view.change?.quantityChanged ?? false),
+  );
 
   /// Líneas que impiden pagar (agotadas, bajo pedido, sin precio, inexistentes).
   List<CartLineView> get blockingLines => [

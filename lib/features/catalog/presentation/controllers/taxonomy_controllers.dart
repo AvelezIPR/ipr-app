@@ -122,8 +122,12 @@ filterDimensionsProvider = NotifierProvider.autoDispose
 /// Contenido editorial de la landing de una marca (W3-01). Es **opcional**: si
 /// la marca no tiene contenido (404) o algo falla, devuelve `null` y la
 /// pantalla muestra solo los productos; nunca un error por esto.
+///
+/// Se libera al salir de la pantalla: así un fallo no queda guardado toda la
+/// sesión (volver a entrar o arrastrar para recargar lo reintenta) y no se
+/// retiene en memoria cada marca visitada.
 final FutureProviderFamily<BrandLanding?, String> brandLandingProvider =
-    FutureProvider.family<BrandLanding?, String>((ref, slug) async {
+    FutureProvider.autoDispose.family<BrandLanding?, String>((ref, slug) async {
       final repository = ref.watch(catalogRepositoryProvider);
       final result = await repository.brandLanding(slug);
       return switch (result) {

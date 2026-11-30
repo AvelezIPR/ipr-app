@@ -69,98 +69,105 @@ class _SaleHighlightCard extends StatelessWidget {
         IprSpace.s4,
         IprSpace.s4,
       ),
-      child: IprCard(
-        color: scheme.errorContainer,
+      child: Semantics(
+        button: true,
+        excludeSemantics: true,
+        label: '${l10n.catalogSaleLink}. ${l10n.catalogSaleHighlightSubtitle}',
         onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: IprSpace.minTapTarget),
-          child: Padding(
-            padding: const EdgeInsets.all(IprSpace.s4),
-            child: Row(
-              children: [
-                ExcludeSemantics(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: scheme.error,
-                      borderRadius: BorderRadius.circular(IprRadius.md),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(IprSpace.s2),
-                      child: Icon(
-                        Icons.local_offer_outlined,
-                        color: scheme.onError,
+        child: IprCard(
+          color: scheme.errorContainer,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: IprSpace.minTapTarget),
+            child: Padding(
+              padding: const EdgeInsets.all(IprSpace.s4),
+              child: Row(
+                children: [
+                  ExcludeSemantics(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: scheme.error,
+                        borderRadius: BorderRadius.circular(IprRadius.md),
                       ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: IprSpace.s3),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        spacing: IprSpace.s2,
-                        runSpacing: IprSpace.s1,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            l10n.catalogSaleLink,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: scheme.onErrorContainer,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: scheme.error,
-                              borderRadius: BorderRadius.circular(IprRadius.sm),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: IprSpace.s2,
-                                vertical: 2,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  ExcludeSemantics(
-                                    child: Icon(
-                                      Icons.local_offer,
-                                      size: 12,
-                                      color: scheme.onError,
-                                    ),
-                                  ),
-                                  const SizedBox(width: IprSpace.s1),
-                                  Text(
-                                    l10n.catalogSaleHighlightBadge,
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: scheme.onError,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: IprSpace.s1),
-                      Text(
-                        l10n.catalogSaleHighlightSubtitle,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onErrorContainer,
+                      child: Padding(
+                        padding: const EdgeInsets.all(IprSpace.s2),
+                        child: Icon(
+                          Icons.local_offer_outlined,
+                          color: scheme.onError,
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: IprSpace.s2),
-                ExcludeSemantics(
-                  child: Icon(
-                    Icons.chevron_right,
-                    color: scheme.onErrorContainer,
+                  const SizedBox(width: IprSpace.s3),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          spacing: IprSpace.s2,
+                          runSpacing: IprSpace.s1,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              l10n.catalogSaleLink,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: scheme.onErrorContainer,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: scheme.error,
+                                borderRadius: BorderRadius.circular(
+                                  IprRadius.sm,
+                                ),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: IprSpace.s2,
+                                  vertical: 2,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    ExcludeSemantics(
+                                      child: Icon(
+                                        Icons.local_offer,
+                                        size: 12,
+                                        color: scheme.onError,
+                                      ),
+                                    ),
+                                    const SizedBox(width: IprSpace.s1),
+                                    Text(
+                                      l10n.catalogSaleHighlightBadge,
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(color: scheme.onError),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: IprSpace.s1),
+                        Text(
+                          l10n.catalogSaleHighlightSubtitle,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onErrorContainer,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: IprSpace.s2),
+                  ExcludeSemantics(
+                    child: Icon(
+                      Icons.chevron_right,
+                      color: scheme.onErrorContainer,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
