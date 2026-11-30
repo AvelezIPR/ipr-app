@@ -41,83 +41,660 @@ final class _Node {
   final String? slug;
 }
 
-/// Subcategorías de las tres divisiones, con los nombres y el orden del
-/// índice de productos de la web pública (primeros niveles, no todo el árbol).
-/// Los slugs se derivan del nombre y NO son los reales de WooCommerce.
+/// Subcategorías de las tres divisiones: **todo el árbol del menú de la web**
+/// (nombres, orden y slugs reales de WooCommerce), generado con
+/// `tool/gen_demo_menu.py` desde `https://iprpartesyrepuestos.com/api/menu`.
+/// No se edita a mano: se vuelve a generar cuando el menú cambia.
+/// (375 categorías.)
 const _subcategories = <String, List<_Node>>{
   'aire-acondicionado': [
-    _Node('Equipos de aire acondicionado', [
-      _Node('Aires portátiles'),
-      _Node('Mini splits'),
-      _Node('Multi splits'),
-      _Node('Sistemas tipo cassette inverter'),
-      _Node('Sistemas tipo piso techo inverter'),
-      _Node('Condensadoras convencionales'),
-      _Node('Evaporadoras convencionales', [
-        _Node('Cassettes'),
-        _Node('Piso techo'),
-        _Node('Fan coil'),
-        _Node('Manejadora de aire'),
-      ]),
-      _Node('Aires tipo paquetes', [
-        _Node('Condensado por aire'),
-        _Node('Condensado por agua'),
-      ]),
-      _Node('Chillers'),
-      _Node('Sistemas VRV'),
-    ]),
-    _Node('Tubería - accesorios - capilares', [
-      _Node('Accesorios de cobre y bronce', [
+    _Node('Equipos de Aire Acondicionado', [
+      _Node('Aires Portátiles', [], 'aires-portatiles'),
+      _Node('Mini Splits', [], 'mini-splits'),
+      _Node('Multi Splits', [], 'multi-splits'),
+      _Node(
+        'Sistemas Tipo Cassette Inverter',
+        [],
+        'sistemas-tipo-cassette-inverter',
+      ),
+      _Node(
+        'Sistemas Tipo Piso Techo Inverter',
+        [],
+        'sistemas-tipo-piso-techo-inverter',
+      ),
+      _Node(
+        'Sistemas Tipo Centrales Inverter',
+        [],
+        'sistemas-tipo-centrales-inverter',
+      ),
+      _Node('Condensadoras - Unidades Exteriores', [
+        _Node('Condensadoras Convencionales', [], 'convencional'),
+        _Node('Condensadoras Inverter', [], 'condensadoras-inverter'),
+      ], 'condensadoras-convencionales'),
+      _Node('Evaporadoras - Unidad Interior', [
+        _Node('Cassettes', [], 'cassettes'),
+        _Node('Piso Techo', [], 'piso-techo'),
+        _Node('Fan Coil', [], 'fan-coil'),
+        _Node('Manejadora de Aire', [], 'manejadora-de-aire'),
+      ], 'evaporadoras-convencionales'),
+      _Node('Aires Tipo Paquetes', [
+        _Node('Condensado por Aire', [], 'condensado-por-aire'),
+        _Node('Condensado por Agua', [], 'condensado-por-agua'),
+      ], 'aires-tipo-paquetes'),
+      _Node('Chillers', [], 'chillers'),
+      _Node('Sistemas VRV', [], 'sistemas-vrv'),
+      _Node('Deshumidificadores', [], 'deshumidificadores'),
+      _Node('Purificadores de Aire', [], 'purificadores-de-aire'),
+    ], 'equipos-de-aire-acondicionado'),
+    _Node('Tubería - Accesorios - Capilares', [
+      _Node('Accesorios de Cobre y Bronce', [
         _Node('Bronce', [
-          _Node('Tapón macho'),
-          _Node('Tuerca'),
-          _Node('Unión'),
-        ]),
-        _Node('Cobre', [_Node('Adaptadores'), _Node('Codos'), _Node('Tee')]),
-      ]),
-      _Node('Capilares'),
-      _Node('Tubería de cobre flexible'),
-    ]),
-    _Node('Aislantes - paneles - ductos', [
-      _Node('Duct wrap'),
-      _Node('Cintas', [_Node('Cintas aislantes'), _Node('Cintas de aluminio')]),
-      _Node('Rubatex'),
-      _Node('Ductos'),
-    ]),
-    _Node('Termostatos'),
-    _Node('Eléctricos', [], 'repuestos-aa'),
-    _Node('Tableros y Controles', [], 'tableros-y-controles'),
+          _Node('Tapón Macho', [], 'tapon-macho'),
+          _Node('Tuerca', [], 'tuerca'),
+          _Node('Unión', [], 'union'),
+        ], 'bronce'),
+        _Node('Cobre', [
+          _Node('Adaptadores', [], 'adaptadores'),
+          _Node('Codos', [], 'codos'),
+          _Node('Reducciones', [], 'reducciones'),
+          _Node('Tee', [], 'tee'),
+          _Node('Trampa P', [], 'trampa-p'),
+          _Node('U', [], 'u'),
+          _Node('Uniones', [], 'uniones'),
+        ], 'cobre'),
+      ], 'accesorios-de-cobre-y-bronce'),
+      _Node('Capilares', [], 'capilares'),
+      _Node('Tubería de Cobre Flexible', [], 'tuberia-de-cobre-flexible'),
+      _Node('Tubería de Cobre Rígida', [
+        _Node('Tipo K', [], 'tipo-k'),
+        _Node('Tipo L', [], 'tipo-l'),
+        _Node('Tipo M', [], 'tipo-m'),
+      ], 'tuberia-de-cobre-rigida'),
+    ], 'tuberia-accesorios-capilares'),
+    _Node('Aislantes - Paneles - Ductos', [
+      _Node('Duct Wrap', [], 'duct-wrap'),
+      _Node('Cintas', [
+        _Node('Cintas Aislantes', [], 'cintas-aislantes'),
+        _Node('Cintas de Aluminio', [], 'cintas-de-aluminio'),
+        _Node('Cinta Cork', [], 'cinta-cork'),
+        _Node('Cinta Foam', [], 'cinta-foam'),
+      ], 'cintas'),
+      _Node('Rubatex', [], 'rubatex'),
+      _Node('Rubatex Duo', [], 'rubatex-duo'),
+      _Node('Rubatex Lámina', [], 'rubatex-lamina'),
+      _Node('Yumbolón', [], 'yumbolon'),
+      _Node('Ductos', [], 'ductos'),
+      _Node('Paneles de Fibra de Vidrio', [], 'paneles-de-fibra-de-vidrio'),
+      _Node('Paneles Poliisocianurato', [], 'paneles-poliisocianurato'),
+      _Node('Pegantes', [], 'pegantes'),
+    ], 'aislantes-paneles-ductos'),
+    _Node('Refrigerantes - Lubricantes', [
+      _Node('Refrigerantes', [], 'refrigerantes'),
+      _Node('Aceites Bomba de Vacío', [], 'aceites-bomba-de-vacio'),
+      _Node('Aceites Sintéticos', [
+        _Node('Viscosidad 32', [], 'viscosidad-32'),
+        _Node('Viscosidad 68', [], 'viscosidad-68'),
+        _Node('Viscosidad 100', [], 'viscosidad-100'),
+        _Node('Viscosidad 150', [], 'viscosidad-150'),
+      ], 'aceites-sinteticos'),
+      _Node('Aceites Minerales', [
+        _Node('Viscosidad 32', [], 'viscosidad-32-aceites-minerales'),
+        _Node('Viscosidad 68', [], 'viscosidad-68-aceites-minerales'),
+        _Node('Viscosidad 100', [], 'viscosidad-100-aceites-minerales'),
+        _Node('Viscosidad 150', [], 'viscosidad-150-aceites-minerales'),
+      ], 'aceites-minerales'),
+    ], 'refrigerantes-lubricantes'),
+    _Node('Desincrustantes y Limpiadores', [
+      _Node('Desincrustante con Rinse', [], 'desincrustante-con-rinse'),
+      _Node('Desincrustante sin Rinse', [], 'desincrustante-sin-rinse'),
+      _Node('Limpiadores', [], 'limpiadores'),
+    ], 'desincrustantes-y-limpiadores'),
+    _Node('Soldaduras - Fundentes - Gas Mapp', [
+      _Node('Fundente Aluminio', [], 'fundente-aluminio'),
+      _Node('Fundente de Cobre', [], 'fundente-de-cobre'),
+      _Node('Gas Mapp', [], 'gas-mapp'),
+      _Node('Sella Fugas', [], 'sella-fugas'),
+      _Node('Soldadura de Aluminio', [], 'soldadura-de-aluminio'),
+      _Node('Soldadura de Bronce', [], 'soldadura-de-bronce'),
+      _Node('Soldadura de Plata', [], 'soldadura-de-plata'),
+    ], 'soldaduras-fundentes-gas-mapp'),
+    _Node('Termostatos', [
+      _Node('Comunicables', [], 'comunicables'),
+      _Node('Expansión Directa', [], 'expansion-directa'),
+      _Node('Fan Coil', [], 'fan-coil-termostatos'),
+      _Node('Sensor Remoto', [], 'sensor-remoto'),
+      _Node('Guarda Termostatos', [], 'guarda-termostatos'),
+    ], 'termostatos'),
+    _Node('Válvulas de Regulación y Control', [
+      _Node('Actuadores para Dampers', [], 'actuadores-para-dampers'),
+      _Node('Suiches de Flujo', [], 'suiches-de-flujo'),
+      _Node('Válvulas Circuit Setter', [], 'valvulas-circuit-setter'),
+      _Node('Válvulas Balanceo Presión', [], 'valvulas-balanceo-presion'),
+      _Node('Válvulas Balanceo Manual', [], 'valvulas-balanceo-manual'),
+      _Node('Válvulas Mariposa', [], 'valvulas-mariposa'),
+      _Node('Válvula de Expansión AA', [], 'valvula-de-expansion-aa'),
+      _Node(
+        'Válvulas Independientes de Presión',
+        [],
+        'valvulas-independientes-de-presion',
+      ),
+      _Node('Válvulas para Fan Coil', [
+        _Node('2 Vías', [], '2-vias'),
+        _Node('3 Vías', [], '3-vias'),
+        _Node('Actuadores', [], 'actuadores'),
+      ], 'valvulas-para-fan-coil'),
+      _Node('Válvulas de Servicio', [], 'valvulas-de-servicio'),
+    ], 'valvulas-de-regulacion-y-control'),
+    _Node('Variadores de Velocidad', [
+      _Node('Arrancadores Suaves', [], 'arrancadores-suaves'),
+      _Node('Variadores a 220 V', [], 'variadores-a-220-v'),
+      _Node('Variadores a 440 V', [], 'variadores-a-440-v'),
+    ], 'variadores-de-velocidad'),
+    _Node('Repuestos AA', [
+      _Node('Compresores AA', [
+        _Node('Compresores Rotativos', [], 'compresores-rotativos'),
+        _Node('Compresores Scroll', [], 'compresores-scroll'),
+      ], 'compresores-aa'),
+      _Node('Condensadores Tubo Tubo', [], 'condensadores-tubo-tubo'),
+      _Node('Intercambiadores de Placas', [], 'intercambiadores-de-placas'),
+      _Node('Arrancadores', [], 'arrancadores'),
+      _Node('Capacitores', [
+        _Node('Arranque', [], 'arranque'),
+        _Node('Marcha', [], 'marcha'),
+        _Node('Marcha Dual', [], 'marcha-dual'),
+        _Node('Terminales de Conexión', [], 'terminales-de-conexion'),
+      ], 'capacitores'),
+      _Node('Controles Remotos', [], 'controles-remotos'),
+      _Node('Filtros Linea de Liquido', [], 'filtros-linea-de-liquido'),
+      _Node('Filtros de Aire', [], 'filtros-de-aire'),
+      _Node('Motores Eléctricos', [
+        _Node(
+          'Motor Condensadora Mini Split',
+          [],
+          'motor-condensadora-mini-split',
+        ),
+        _Node(
+          'Motor Evaporadora Mini Split',
+          [],
+          'motor-evaporadora-mini-split',
+        ),
+        _Node('1 Eje', [], '1-eje'),
+        _Node('2 Ejes', [], '2-ejes'),
+      ], 'motores-electricos'),
+      _Node('Presostatos Tipo Pila', [], 'presostatos-tipo-pila'),
+      _Node('Relays', [], 'relays'),
+      _Node('Temporizadores', [
+        _Node('On Break', [], 'on-break'),
+        _Node('On Make', [], 'on-make'),
+      ], 'temporizadores'),
+      _Node('Transformadores', [], 'transformadores'),
+      _Node('Contactores', [
+        _Node('2 Polos', [], '2-polos'),
+        _Node('3 Polos', [], '3-polos'),
+      ], 'contactores'),
+      _Node('Protectores de Voltaje', [], 'protectores-de-voltaje'),
+    ], 'repuestos-aa'),
+    _Node('Accesorios AA', [
+      _Node('Bombas de Condensado', [], 'bombas-de-condensado'),
+      _Node(
+        'Deflectores de Aire para Mini Split',
+        [],
+        'deflectores-de-aire-para-mini-split',
+      ),
+      _Node('Fundas de Mantenimiento', [], 'fundas-de-mantenimiento'),
+      _Node(
+        'Protectores de Voltaje',
+        [],
+        'protectores-de-voltaje-accesorios-aa',
+      ),
+      _Node('Soportes de Condensadora', [], 'soportes-de-condensadora'),
+      _Node('Termómetros', [], 'termometros'),
+    ], 'accesorios-aa'),
+    _Node('Herramientas', [
+      _Node('Herramientas para Cobre', [], 'herramientas-para-cobre'),
+      _Node('Herramientas para Gases', [], 'herramientas-para-gases'),
+      _Node('Herramientas para Soldar', [], 'herramientas-para-soldar'),
+      _Node('Herramientas AA Automotriz', [], 'herramientas-aa-automotriz'),
+      _Node('Herramientas Varias', [], 'herramientas-varias'),
+    ], 'herramientas'),
   ],
   'refrigeracion': [
-    _Node('Unidades condensadoras', [
-      _Node('Unidades condensadoras scroll'),
-      _Node('Unidades condensadoras semihermeticas'),
-      _Node('Unidades condensadoras reciprocantes'),
-    ]),
-    _Node('Evaporadores y difusores', [
-      _Node('Evaporadores estáticos'),
-      _Node('Evaporadores baja silueta'),
-      _Node('Evaporadores media silueta'),
-    ]),
-    _Node('Compresores de refrigeración', [
-      _Node('Compresores reciprocantes'),
-      _Node('Compresores scroll de refrigeración'),
-      _Node('Compresores semihermeticos'),
-    ]),
-    _Node('Herramientas'),
-    _Node('Refrigerantes', [], 'refrigerantes'),
+    _Node('Unidades Condensadoras', [
+      _Node(
+        'Unidades Condensadoras Scroll',
+        [],
+        'unidades-condensadoras-scroll',
+      ),
+      _Node(
+        'Unidades Condensadoras Semiherméticas',
+        [],
+        'unidades-condensadoras-semihermeticas',
+      ),
+      _Node(
+        'Unidades Condensadoras Reciprocantes',
+        [],
+        'unidades-condensadoras-reciprocantes',
+      ),
+      _Node(
+        'Unidades Condensadoras Parciales',
+        [],
+        'unidades-condensadoras-parciales',
+      ),
+    ], 'unidades-condensadoras'),
+    _Node('Partes de Unidades Condensadoras', [
+      _Node('Botellas de Liquido', [], 'botellas-de-liquido'),
+      _Node('Acumuladores de Succion', [], 'acumuladores-de-succion'),
+      _Node('Separadores de Aceite', [], 'separadores-de-aceite'),
+      _Node('Portafiltros', [], 'portafiltros'),
+      _Node('Visores de Liquido', [], 'visores-de-liquido'),
+      _Node('Filtros de Succion', [], 'filtros-de-succion'),
+      _Node('Presostatos', [], 'presostatos'),
+      _Node('Condensadores', [], 'condensadores'),
+      _Node(
+        'Intercambiadores de Placas',
+        [],
+        'intercambiadores-de-placas-refrigeracion',
+      ),
+      _Node('Eliminadores de Vibracion', [], 'eliminadores-de-vibracion'),
+    ], 'partes-de-unidades-condensadoras'),
+    _Node('Compresores de Refrigeración', [
+      _Node('Compresores Reciprocantes', [], 'compresores-reciprocantes'),
+      _Node(
+        'Compresores Scroll de Refrigeración',
+        [],
+        'compresores-scroll-de-refrigeracion',
+      ),
+      _Node('Compresores Semiherméticos', [], 'compresores-semihermeticos'),
+      _Node('Accesorios para Compresores', [
+        _Node('Válvulas de Servicio', [], 'valvulas-de-servicio-refrigeracion'),
+        _Node('Demand Cooling', [], 'demand-cooling'),
+      ], 'accesorios-para-compresores'),
+    ], 'compresores-de-refrigeracion'),
+    _Node('Evaporadores y Difusores', [
+      _Node('Evaporadores Estáticos', [], 'evaporadores-estaticos'),
+      _Node('Evaporadores Baja Silueta', [], 'evaporadores-baja-silueta'),
+      _Node('Evaporadores Media Silueta', [], 'evaporadores-media-silueta'),
+      _Node('Evaporadores Duales', [], 'evaporadores-duales'),
+      _Node(
+        'Resistencias de Descongelacion',
+        [],
+        'resistencias-de-descongelacion',
+      ),
+    ], 'evaporadores-y-difusores'),
+    _Node('Motores - Aspas - Rejillas', [
+      _Node('Motores Axiales', [], 'motores-axiales'),
+      _Node('Motores de 1 Eje', [], 'motores-de-1-eje'),
+      _Node('Motores de 2 Ejes', [], 'motores-de-2-ejes'),
+      _Node(
+        'Motores Condensadora Polo Sombreado',
+        [],
+        'motores-condensadora-polo-sombreado',
+      ),
+      _Node(
+        'Motores Condensadora Electrónicos',
+        [],
+        'motores-condensadora-electronicos',
+      ),
+      _Node(
+        'Motor Condensadora Mini Split',
+        [],
+        'motor-condensadora-mini-split-refrigeracion',
+      ),
+      _Node(
+        'Motor Evaporadora Mini Split',
+        [],
+        'motor-evaporadora-mini-split-refrigeracion',
+      ),
+      _Node('Motores Esqueleto y Domesticos', [
+        _Node('Axiales', [], 'axiales'),
+        _Node('Motores Difusores Nevera', [], 'motores-difusores-nevera'),
+      ], 'motores-esqueleto-y-domesticos'),
+      _Node(
+        'Bases y Soportes para Motores',
+        [],
+        'bases-y-soportes-para-motores',
+      ),
+      _Node('Aspas', [], 'aspas'),
+      _Node('Rejillas', [], 'rejillas'),
+    ], 'motores-aspas-rejillas'),
+    _Node('Filtros Secadores - Gusanillos', [
+      _Node('Filtros Cobre', [
+        _Node('Roscar', [], 'roscar'),
+        _Node('Soldar', [], 'soldar'),
+      ], 'filtros-cobre'),
+      _Node('Gusanillos', [], 'gusanillos'),
+      _Node('Filtros Linea de Liquido', [
+        _Node('Roscar', [], 'roscar-filtros-linea-de-liquido'),
+        _Node('Soldar', [], 'soldar-filtros-linea-de-liquido'),
+      ], 'filtros-linea-de-liquido-refrigeracion'),
+      _Node(
+        'Filtros de Succion',
+        [],
+        'filtros-de-succion-filtros-secadores-gusanillos',
+      ),
+      _Node('Porta Filtros', [], 'porta-filtros'),
+      _Node('Filtros Piedra', [], 'filtros-piedra'),
+    ], 'filtros-secadores-gusanillos'),
+    _Node('Tubería - Accesorios - Capilares', [
+      _Node('Accesorios de Cobre y Bronce', [
+        _Node('Bronce', [
+          _Node('Tapón Macho', [], 'tapon-macho-refrigeracion'),
+          _Node('Tuerca', [], 'tuerca-refrigeracion'),
+          _Node('Unión', [], 'union-refrigeracion'),
+        ], 'bronce-refrigeracion'),
+        _Node('Cobre', [
+          _Node('Adaptadores', [], 'adaptadores-refrigeracion'),
+          _Node('Codos', [], 'codos-refrigeracion'),
+          _Node('Reducciones', [], 'reducciones-refrigeracion'),
+          _Node('Tee', [], 'tee-refrigeracion'),
+          _Node('Trampa P', [], 'trampa-p-refrigeracion'),
+          _Node('U', [], 'u-refrigeracion'),
+          _Node('Uniones', [], 'uniones-refrigeracion'),
+        ], 'cobre-refrigeracion'),
+      ], 'accesorios-de-cobre-y-bronce-refrigeracion'),
+      _Node('Capilares', [], 'capilares-refrigeracion'),
+      _Node(
+        'Tubería de Cobre Flexible',
+        [],
+        'tuberia-de-cobre-flexible-refrigeracion',
+      ),
+      _Node('Tubería de Cobre Rígida', [
+        _Node('Tipo K', [], 'tipo-k-refrigeracion'),
+        _Node('Tipo L', [], 'tipo-l-refrigeracion'),
+        _Node('Tipo M', [], 'tipo-m-refrigeracion'),
+      ], 'tuberia-de-cobre-rigida-refrigeracion'),
+      _Node(
+        'Eliminadores de Vibracion',
+        [],
+        'eliminadores-de-vibracion-tuberia-accesorios-capilares',
+      ),
+    ], 'tuberia-accesorios-capilares-refrigeracion'),
+    _Node('Paneles - Ductos - Aislantes', [
+      _Node('Duct Wrap', [], 'duct-wrap-refrigeracion'),
+      _Node('Cintas', [
+        _Node('Cintas Aislantes', [], 'cintas-aislantes-refrigeracion'),
+        _Node('Cintas de Aluminio', [], 'cintas-de-aluminio-refrigeracion'),
+        _Node('Cinta Cork', [], 'cinta-cork-refrigeracion'),
+        _Node('Cinta Foam', [], 'cinta-foam-refrigeracion'),
+      ], 'cintas-refrigeracion'),
+      _Node('Rubatex', [], 'rubatex-refrigeracion'),
+      _Node('Rubatex Duo', [], 'rubatex-duo-refrigeracion'),
+      _Node('Rubatex Lámina', [], 'rubatex-lamina-refrigeracion'),
+      _Node('Yumbolón', [], 'yumbolon-refrigeracion'),
+      _Node('Ductos', [], 'ductos-refrigeracion'),
+      _Node(
+        'Paneles de Fibra de Vidrio',
+        [],
+        'paneles-de-fibra-de-vidrio-refrigeracion',
+      ),
+      _Node(
+        'Paneles Poliisocianurato',
+        [],
+        'paneles-poliisocianurato-refrigeracion',
+      ),
+      _Node('Pegantes', [], 'pegantes-refrigeracion'),
+    ], 'paneles-ductos-aislantes'),
+    _Node('Cuartos Fríos -asesoria - Accesorios', [
+      _Node('Accesorios Cuartos Fríos', [
+        _Node(
+          'Chapas y Herrajes Cuartos Fríos',
+          [],
+          'chapas-y-herrajes-cuartos-frios',
+        ),
+        _Node('Cortinas Cuartos Fríos', [], 'cortinas-cuartos-frios'),
+        _Node(
+          'Cables de Descongelacion y Calefaccion',
+          [],
+          'cables-de-descongelacion-y-calefaccion',
+        ),
+        _Node('Panel Sanduche', [], 'panel-sanduche'),
+      ], 'accesorios-cuartos-frios'),
+    ], 'cuartos-frios-asesoria-accesorios'),
+    _Node('Vitrinas Refrigeradas Accesorios', [
+      _Node('Accesorios para Vitrinas', [], 'accesorios-para-vitrinas'),
+      _Node('Bandejas', [], 'bandejas'),
+      _Node('Bisagras Chapas Manijas', [], 'bisagras-chapas-manijas'),
+    ], 'vitrinas-refrigeradas-accesorios'),
+    _Node('Refrigerantes - Lubricantes - Silicas', [
+      _Node('Refrigerantes', [], 'refrigerantes-refrigeracion'),
+      _Node(
+        'Aceites Bomba de Vacío',
+        [],
+        'aceites-bomba-de-vacio-refrigeracion',
+      ),
+      _Node('Aceites Sintéticos', [
+        _Node('Viscosidad 32', [], 'viscosidad-32-refrigeracion'),
+        _Node('Viscosidad 68', [], 'viscosidad-68-refrigeracion'),
+        _Node('Viscosidad 100', [], 'viscosidad-100-refrigeracion'),
+        _Node('Viscosidad 150', [], 'viscosidad-150-refrigeracion'),
+      ], 'aceites-sinteticos-refrigeracion'),
+      _Node('Aceites Minerales', [
+        _Node(
+          'Viscosidad 32',
+          [],
+          'viscosidad-32-refrigerantes-lubricantes-silicas',
+        ),
+        _Node(
+          'Viscosidad 68',
+          [],
+          'viscosidad-68-refrigerantes-lubricantes-silicas',
+        ),
+        _Node(
+          'Viscosidad 100',
+          [],
+          'viscosidad-100-refrigerantes-lubricantes-silicas',
+        ),
+        _Node(
+          'Viscosidad 150',
+          [],
+          'viscosidad-150-refrigerantes-lubricantes-silicas',
+        ),
+      ], 'aceites-minerales-refrigeracion'),
+      _Node('Aceites y Grasas', [], 'aceites-y-grasas'),
+      _Node('Silicas', [], 'silicas'),
+    ], 'refrigerantes-lubricantes-silicas'),
+    _Node('Desincrustantes y Limpiadores', [
+      _Node(
+        'Desincrustante con Rinse',
+        [],
+        'desincrustante-con-rinse-refrigeracion',
+      ),
+      _Node(
+        'Desincrustante sin Rinse',
+        [],
+        'desincrustante-sin-rinse-refrigeracion',
+      ),
+      _Node('Limpiadores', [], 'limpiadores-refrigeracion'),
+    ], 'desincrustantes-y-limpiadores-refrigeracion'),
+    _Node('Soldaduras - Fundentes - Gas Mapp', [
+      _Node('Fundente Aluminio', [], 'fundente-aluminio-refrigeracion'),
+      _Node('Fundente de Cobre', [], 'fundente-de-cobre-refrigeracion'),
+      _Node('Gas Mapp', [], 'gas-mapp-refrigeracion'),
+      _Node('Sella Fugas', [], 'sella-fugas-refrigeracion'),
+      _Node('Soldadura de Aluminio', [], 'soldadura-de-aluminio-refrigeracion'),
+      _Node('Soldadura de Bronce', [], 'soldadura-de-bronce-refrigeracion'),
+      _Node('Soldadura de Plata', [], 'soldadura-de-plata-refrigeracion'),
+    ], 'soldaduras-fundentes-gas-mapp-refrigeracion'),
+    _Node('Tableros y Controles', [], 'tableros-y-controles'),
+    _Node('Controladores Electrónicos y de Monitoreo', [
+      _Node('Controladores de Temperatura', [], 'controladores-de-temperatura'),
+      _Node('Controladores de Presión', [], 'controladores-de-presion'),
+      _Node('Controladores de Energia', [], 'controladores-de-energia'),
+      _Node(
+        'Controladores de Humedad Relativa',
+        [],
+        'controladores-de-humedad-relativa',
+      ),
+      _Node('Sistemas de Monitoreo', [], 'sistemas-de-monitoreo'),
+    ], 'controladores-electronicos-y-de-monitoreo'),
+    _Node('Termostatos', [
+      _Node('Comunicables', [], 'comunicables-refrigeracion'),
+      _Node('Expansión Directa', [], 'expansion-directa-refrigeracion'),
+      _Node('Fan Coil', [], 'fan-coil-refrigeracion'),
+      _Node('Sensor Remoto', [], 'sensor-remoto-refrigeracion'),
+      _Node('Guarda Termostatos', [], 'guarda-termostatos-refrigeracion'),
+    ], 'termostatos-refrigeracion'),
+    _Node('Válvulas de Regulación y Control', [
+      _Node('Válvulas Solenoides', [], 'valvulas-solenoides'),
+      _Node('Válvulas de Paso', [], 'valvulas-de-paso'),
+      _Node('Válvulas de Bola', [], 'valvulas-de-bola'),
+      _Node('Válvulas Cheque', [], 'valvulas-cheque'),
+      _Node(
+        'Válvulas Reguladoras de Presión',
+        [],
+        'valvulas-reguladoras-de-presion',
+      ),
+      _Node('Válvula de Expansión Refrigeración', [
+        _Node('Electronicas', [], 'electronicas'),
+        _Node('Termostaticas', [], 'termostaticas'),
+      ], 'valvula-de-expansion-refrigeracion'),
+      _Node(
+        'Bobinas para Válvula Solenoides',
+        [],
+        'bobinas-para-valvula-solenoides',
+      ),
+    ], 'valvulas-de-regulacion-y-control-refrigeracion'),
+    _Node('Variadores de Velocidad', [
+      _Node('Arrancadores Suaves', [], 'arrancadores-suaves-refrigeracion'),
+      _Node('Variadores a 220 V', [], 'variadores-a-220-v-refrigeracion'),
+      _Node('Variadores a 440 V', [], 'variadores-a-440-v-refrigeracion'),
+    ], 'variadores-de-velocidad-refrigeracion'),
+    _Node('Repuestos para Refrigeración', [
+      _Node('Compresores de Refrigeración', [
+        _Node(
+          'Compresores Reciprocantes',
+          [],
+          'compresores-reciprocantes-repuestos-para-refrigeracion',
+        ),
+        _Node(
+          'Compresores Scroll de Refrigeración',
+          [],
+          'compresores-scroll-de-refrigeracion-repuestos-para-refrigeracion',
+        ),
+        _Node(
+          'Compresores Semiherméticos',
+          [],
+          'compresores-semihermeticos-repuestos-para-refrigeracion',
+        ),
+      ], 'compresores-de-refrigeracion-repuestos-para-refrigeracion'),
+      _Node('Arrancadores', [], 'arrancadores-refrigeracion'),
+      _Node('Capacitores', [
+        _Node('Arranque', [], 'arranque-refrigeracion'),
+        _Node('Marcha', [], 'marcha-refrigeracion'),
+        _Node('Marcha Dual', [], 'marcha-dual-refrigeracion'),
+        _Node(
+          'Terminales de Conexión',
+          [],
+          'terminales-de-conexion-refrigeracion',
+        ),
+      ], 'capacitores-refrigeracion'),
+      _Node('Presostatos', [
+        _Node('Presostatos', [], 'presostatos-presostatos'),
+        _Node(
+          'Manguera Conexión Presostatos',
+          [],
+          'manguera-conexion-presostatos',
+        ),
+        _Node(
+          'Presostatos Tipo Pila',
+          [],
+          'presostatos-tipo-pila-refrigeracion',
+        ),
+      ], 'presostatos-repuestos-para-refrigeracion'),
+      _Node('Relays', [
+        _Node('Relay Potencial', [], 'relay-potencial'),
+        _Node('Relay Amperimetricos', [], 'relay-amperimetricos'),
+        _Node('Relay Ptc', [], 'relay-ptc'),
+      ], 'relays-refrigeracion'),
+      _Node('Temporizadores', [
+        _Node('On Break', [], 'on-break-refrigeracion'),
+        _Node('On Make', [], 'on-make-refrigeracion'),
+      ], 'temporizadores-refrigeracion'),
+      _Node('Transformadores', [], 'transformadores-refrigeracion'),
+      _Node('Térmicos', [], 'termicos'),
+      _Node('Contactores', [
+        _Node('2 Polos', [], '2-polos-refrigeracion'),
+        _Node('3 Polos', [], '3-polos-refrigeracion'),
+      ], 'contactores-refrigeracion'),
+      _Node(
+        'Protectores de Voltaje',
+        [],
+        'protectores-de-voltaje-refrigeracion',
+      ),
+    ], 'repuestos-para-refrigeracion'),
+    _Node('Herramientas', [
+      _Node(
+        'Herramientas para Cobre',
+        [],
+        'herramientas-para-cobre-refrigeracion',
+      ),
+      _Node(
+        'Herramientas para Gases',
+        [],
+        'herramientas-para-gases-refrigeracion',
+      ),
+      _Node(
+        'Herramientas para Soldar',
+        [],
+        'herramientas-para-soldar-refrigeracion',
+      ),
+      _Node('Herramientas Varias', [], 'herramientas-varias-refrigeracion'),
+    ], 'herramientas-refrigeracion'),
+    _Node('Instrumentacion CO2', [], 'instrumentacion-co2'),
+    _Node('Accesorios Tanques de Leche', [], 'accesorios-tanques-de-leche'),
+    _Node('Repuestos para Neveras - Filtros de Agua', [
+      _Node('Repuestos Neveras', [], 'repuestos-neveras'),
+      _Node('Empaques Neveras', [], 'empaques-neveras'),
+      _Node('Accesorios Filtros de Agua', [], 'accesorios-filtros-de-agua'),
+    ], 'repuestos-para-neveras-filtros-de-agua'),
+    _Node('Repuestos Lavadoras', [], 'repuestos-lavadoras'),
   ],
   'ventilacion': [
     _Node('Ventiladores', [
-      _Node('Helicocentrífugos'),
-      _Node('Cajas de ventilación'),
-    ]),
+      _Node('Helicocentrífugos', [], 'helicocentrifugos'),
+      _Node('Cajas de Ventilación', [], 'cajas-de-ventilacion'),
+    ], 'ventiladores'),
     _Node('Extractores', [
-      _Node('Extractores de baño'),
-      _Node('Extractores tipo hongo'),
-      _Node('Extractores helicoidales'),
-    ]),
-    _Node('Cortinas de aire', [_Node('Comerciales'), _Node('Industriales')]),
+      _Node('Extractores de Baño', [], 'extractores-de-bano'),
+      _Node('Extractores Tipo Hongo', [], 'extractores-tipo-hongo'),
+      _Node('Extractores Helicoidales', [], 'extractores-helicoidales'),
+    ], 'extractores'),
+    _Node('Cortinas de Aire', [
+      _Node('Comerciales', [], 'comerciales'),
+      _Node('Industriales', [], 'industriales'),
+    ], 'cortinas-de-aire'),
+    _Node('Tableros y Controles', [
+      _Node('Controles Electrónicos', [], 'controles-electronicos'),
+      _Node('Eléctricos CHNT', [], 'electricos-chnt'),
+    ], 'tableros-y-controles-ventilacion'),
+    _Node('Variadores de Velocidad', [
+      _Node('Arrancadores Suaves', [], 'arrancadores-suaves-ventilacion'),
+      _Node('Variadores a 220 V', [], 'variadores-a-220-v-ventilacion'),
+      _Node('Variadores a 440 V', [], 'variadores-a-440-v-ventilacion'),
+    ], 'variadores-de-velocidad-ventilacion'),
+    _Node('Repuestos', [
+      _Node('Capacitores', [
+        _Node('Arranque', [], 'arranque-ventilacion'),
+        _Node('Marcha', [], 'marcha-ventilacion'),
+        _Node('Marcha Dual', [], 'marcha-dual-ventilacion'),
+        _Node(
+          'Terminales de Conexión',
+          [],
+          'terminales-de-conexion-ventilacion',
+        ),
+      ], 'capacitores-ventilacion'),
+      _Node('Transformadores', [], 'transformadores-ventilacion'),
+      _Node('Contactores', [
+        _Node('2 Polos', [], '2-polos-ventilacion'),
+        _Node('3 Polos', [], '3-polos-ventilacion'),
+      ], 'contactores-ventilacion'),
+      _Node('Protectores de Voltaje', [], 'protectores-de-voltaje-ventilacion'),
+    ], 'repuestos'),
+    _Node('Motores', [
+      _Node('Motores Axiales', [], 'motores-axiales-ventilacion'),
+      _Node('Motores de 1 Eje', [], 'motores-de-1-eje-ventilacion'),
+      _Node('Motores de 2 Ejes', [], 'motores-de-2-ejes-ventilacion'),
+    ], 'motores'),
   ],
 };
 
