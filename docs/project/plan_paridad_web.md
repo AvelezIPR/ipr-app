@@ -245,6 +245,14 @@ Cualquier cambio de alcance (D-W01..W03) modifica [scope.md](../01_business/scop
 | **Ola 4 editorial** | Decidido: **fuera del alcance** (D-W03). | — |
 | **Calidad** | `DEF-008` (marcadores `REEMPLAZAR_*` de App Links, D-14 y SPK-01), sin `integration_test/` ni goldens más allá del sistema de diseño; staging, CI de dispositivos y pentest. | Equipo + TI. |
 
+**Auditoría de novedades de la web (2026-12-01).** Se comparó `origin/main` de `ipr-frontend` (web publicada) con la app y con el BFF de la rama `feat/mobile-v1-bff-wave1`. Hallazgos:
+
+- **A. Aviso del envío (HECHO).** La web indica que el envío tiene costo, no incluido, y lo cotiza un asesor tras la compra. El `notices.shipping` del BFF no lo menciona. **En desarrollo en la app** (carrito, pago y resultado); el texto del BFF se alinea en la misma entrega.
+- **B. Disponibilidad (HECHO).** La web solo muestra «Disponible» o «Hablar con un asesor»; la app mostraba «Agotado» para «asesor», porque el BFF lo mapea a `out_of_stock`. **En desarrollo en la app** (solo etiquetas, sin cambio de contrato). Valor propio `Availability` para «asesor» en el BFF: **PROPUESTA**.
+- **C. Rama del BFF atrasada (HECHO).** La rama no incluye `d4d03f5` (duplicaría el slug `mini-splits` en `GET /categories`) ni `a5e0124`. **Depende del responsable del BFF**: rebasar antes de integrar.
+- **D. Liquidaciones por marca (diferido).** Requiere un campo aditivo en `GET /liquidaciones` (p. ej. `brandGroups`). Valor medio-bajo en móvil; la vitrina rotativa se descarta por P5.
+- **E. Logo de marca en la ficha (diferido).** Requiere `brand.logoUrl` o mover el proveedor de marcas a `shared`, por la regla de capas. Descartado por ahora.
+
 ## 8. Orden de ejecución y puertas
 
 1. **Ola 0 (ya)** — Consolidar lo hecho: commit del trabajo visual y del árbol, y decidir `config/dev.json`/`ST-127`.
