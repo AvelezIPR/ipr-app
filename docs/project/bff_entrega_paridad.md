@@ -102,7 +102,7 @@ Se empieza por lo que mueve dinero y por lo que bloquea todo; lo de solo lectura
 
 1. Editar **solo** `docs/05_api/openapi.yaml` (fuente de verdad).
 2. Copiarlo a `contract/openapi.yaml`.
-3. `sha256sum contract/openapi.yaml`, y escribir el hash (64 hex; se tolera salto de línea final) en `contract/openapi.yaml.sha256`.
+3. Calcular la huella **del contenido con saltos de línea LF** (lo que git guarda y ve CI en Linux): `tr -d '' < contract/openapi.yaml | sha256sum`, y escribir el hash (64 hex; se tolera salto de línea final) en `contract/openapi.yaml.sha256`. No usar `sha256sum` directo sobre el archivo en Windows: con `core.autocrlf` el archivo local trae CRLF y la huella no coincidiría en CI (el verificador normaliza CRLF a LF antes de hashear).
 4. Correr `check_public_config`, `check_openapi_fixtures` y `test/unit/tool`; actualizar fixtures y mock si el cambio añade campos.
 5. Commit conjunto de los tres archivos. Nunca editar `contract/` por separado (el pin lo detecta).
 

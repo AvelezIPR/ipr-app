@@ -455,6 +455,13 @@ void main() {
       expect(checkPublicConfig(sb.root.path), isEmpty);
     });
 
+    test('la huella del contrato no depende de CRLF o LF (Windows y Linux)', () {
+      writeProject();
+      // El pin es el del contenido con LF; un checkout con CRLF sigue valiendo.
+      sb.write('contract/openapi.yaml', 'openapi: 3.1.0\r\n');
+      expect(checkPublicConfig(sb.root.path), isEmpty);
+    });
+
     test('rechaza claves extra y nombres que parecen secretos', () {
       writeProject(
         overrides: {

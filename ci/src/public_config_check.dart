@@ -122,7 +122,9 @@ List<String> checkPublicConfig(String projectRoot) {
   if (!contract.existsSync() || !pin.existsSync()) {
     problems.add('falta contract/openapi.yaml o su huella .sha256');
   } else {
-    final actual = sha256.convert(contract.readAsBytesSync()).toString();
+    final actual = sha256
+        .convert(_withLfNewlines(contract.readAsBytesSync()))
+        .toString();
     final expected = pin.readAsStringSync().trim();
     if (actual != expected) {
       problems.add(
@@ -132,3 +134,12 @@ List<String> checkPublicConfig(String projectRoot) {
   }
   return problems;
 }
+
+/// La huella es la del contenido con saltos de línea LF: un checkout en
+/// Windows (`core.autocrlf`) entrega CRLF y no debe cambiar el resultado
+/// frente al de Linux (CI), que es lo que guarda git.
+List<int> _withLfNewlines(List<int> bytes) => [
+  for (var i = 0; i < bytes.length; i++)
+    if (!(bytes[i] == 0x0D && i + 1 < bytes.length && bytes[i + 1] == 0x0A))
+      bytes[i],
+];
