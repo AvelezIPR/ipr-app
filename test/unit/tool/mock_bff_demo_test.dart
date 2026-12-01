@@ -100,6 +100,27 @@ void main() {
 
       verifyProductCount(roots);
 
+      // El árbol es el del menú real de la web (tool/gen_demo_menu.py): completo,
+      // con slugs únicos y `tableros-y-controles` en Refrigeración, no en Aire.
+      final slugs = <String>[];
+      void collect(List<Map<String, dynamic>> nodes) {
+        for (final node in nodes) {
+          slugs.add(node['slug'] as String);
+          collect(
+            (node['children'] as List<dynamic>).cast<Map<String, dynamic>>(),
+          );
+        }
+      }
+
+      collect(roots);
+      expect(slugs.length, greaterThan(300), reason: 'árbol completo del menú');
+      expect(slugs.toSet().length, slugs.length, reason: 'slugs únicos');
+      final refriRoot = roots.firstWhere((c) => c['slug'] == 'refrigeracion');
+      expect(
+        (refriRoot['children'] as List<dynamic>).map((c) => (c as Map)['slug']),
+        contains('tableros-y-controles'),
+      );
+
       final aire = roots.firstWhere((c) => c['slug'] == 'aire-acondicionado');
       final aireChildren = (aire['children'] as List<dynamic>)
           .cast<Map<String, dynamic>>();
@@ -108,7 +129,7 @@ void main() {
         containsAll(<String>[
           'repuestos-aa',
           'tuberia-accesorios-capilares',
-          'tableros-y-controles',
+          'herramientas',
         ]),
       );
       expect(aireChildren.every((c) => c['parentId'] == aire['id']), isTrue);
@@ -118,7 +139,10 @@ void main() {
           .cast<Map<String, dynamic>>();
       expect(
         refriChildren.map((c) => c['slug']),
-        containsAll(<String>['herramientas', 'refrigerantes']),
+        containsAll(<String>[
+          'herramientas-refrigeracion',
+          'refrigerantes-lubricantes-silicas',
+        ]),
       );
       expect(refriChildren.every((c) => c['parentId'] == refri['id']), isTrue);
 
@@ -136,10 +160,11 @@ void main() {
         containsAll(<String>[
           'aire-acondicionado',
           'tuberia-accesorios-capilares',
-          'tableros-y-controles',
+          'herramientas',
         ]),
       );
-      expect(aireSlugs, isNot(contains('herramientas')));
+      // En la web `tableros-y-controles` cuelga de Refrigeración, no de Aire.
+      expect(aireSlugs, isNot(contains('tableros-y-controles')));
 
       // Filtrar por una subcategoría devuelve solo esa subcategoría.
       final (toolsStatus, toolsProducts) = await get(
@@ -236,7 +261,7 @@ void main() {
         'aire-acondicionado',
         'tuberia-accesorios-capilares',
         'repuestos-aa',
-        'tableros-y-controles',
+        'herramientas',
       };
       expect(dataOf(byCategory), isNotEmpty);
       expect(
