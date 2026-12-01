@@ -87,6 +87,10 @@ class FromPriceText extends StatelessWidget {
 }
 
 /// Insignia de disponibilidad: texto + ícono, nunca solo color (RNF-076).
+///
+/// Como en la web, no hay existencias: `inStock` dice «Disponible» (se compra
+/// en línea) y `outOfStock` dice «Hablar con un asesor» (no se compra en
+/// línea; el contrato lo sigue llamando `out_of_stock`).
 class StockBadge extends StatelessWidget {
   const new({required this.stock, super.key});
 
@@ -104,11 +108,15 @@ class StockBadge extends StatelessWidget {
         ipr.successContainer,
         ipr.onSuccessContainer,
       ),
+      // «Hablar con un asesor» (paridad con la web): no es un error ni un
+      // agotado, sino que ese producto no se compra en línea. Tono neutro
+      // (tinta sobre gris claro) con ícono de asesoría; el estado no depende
+      // solo del color (RNF-076).
       StockStatus.outOfStock => (
         l10n.stockOutOfStock,
-        Icons.cancel_outlined,
-        theme.colorScheme.errorContainer,
-        theme.colorScheme.onErrorContainer,
+        Icons.support_agent,
+        theme.colorScheme.surfaceContainer,
+        theme.colorScheme.onSurface,
       ),
       StockStatus.onBackorder => (
         l10n.stockOnBackorder,
@@ -123,11 +131,7 @@ class StockBadge extends StatelessWidget {
         theme.colorScheme.onSurface,
       ),
     };
-    final iconColor = stock == StockStatus.inStock
-        ? ipr.success
-        : stock == StockStatus.outOfStock
-        ? theme.colorScheme.error
-        : foreground;
+    final iconColor = stock == StockStatus.inStock ? ipr.success : foreground;
     return Semantics(
       label: label,
       excludeSemantics: true,

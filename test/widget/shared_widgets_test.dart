@@ -47,8 +47,8 @@ void main() {
 
   group('StockBadge · texto + ícono, nunca solo color (RNF-076)', () {
     for (final entry in {
-      StockStatus.inStock: ('En stock', Icons.check_circle_outline),
-      StockStatus.outOfStock: ('Agotado', Icons.cancel_outlined),
+      StockStatus.inStock: ('Disponible', Icons.check_circle_outline),
+      StockStatus.outOfStock: ('Hablar con un asesor', Icons.support_agent),
       StockStatus.onBackorder: ('Bajo pedido', Icons.schedule),
       StockStatus.unknown: ('Disponibilidad por confirmar', Icons.help_outline),
     }.entries) {
@@ -58,6 +58,73 @@ void main() {
         expect(find.byIcon(entry.value.$2), findsOneWidget);
       });
     }
+
+    testWidgets(
+      'out_of_stock ya no dice "Agotado" ni usa ícono/color de error',
+      (tester) async {
+        await pumpApp(tester, const StockBadge(stock: StockStatus.outOfStock));
+        expect(find.textContaining('gotado'), findsNothing);
+        expect(find.byIcon(Icons.cancel_outlined), findsNothing);
+        final theme = Theme.of(tester.element(find.byType(StockBadge)));
+        final icon = tester.widget<Icon>(find.byIcon(Icons.support_agent));
+        expect(icon.color, isNot(theme.colorScheme.error));
+        final box = tester.widget<DecoratedBox>(
+          find.descendant(
+            of: find.byType(StockBadge),
+            matching: find.byType(DecoratedBox),
+          ),
+        );
+        expect(
+          (box.decoration as BoxDecoration).color,
+          isNot(theme.colorScheme.errorContainer),
+        );
+      },
+    );
+  });
+
+  group('StockBadge · accesibilidad (RNF-076, contraste ≥ 4,5:1)', () {
+    const expectedLabels = {
+      StockStatus.inStock: 'Disponible',
+      StockStatus.outOfStock: 'Hablar con un asesor',
+      StockStatus.onBackorder: 'Bajo pedido',
+      StockStatus.unknown: 'Disponibilidad por confirmar',
+    };
+    for (final entry in expectedLabels.entries) {
+      testWidgets('${entry.key.name}: etiqueta semántica y contraste', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        await pumpApp(tester, StockBadge(stock: entry.key));
+        expect(find.bySemanticsLabel(entry.value), findsOneWidget);
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        handle.dispose();
+      });
+    }
+
+    testWidgets('el icono del distintivo no se anuncia aparte del texto', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpApp(
+        tester,
+        const Column(
+          children: [
+            StockBadge(stock: StockStatus.inStock),
+            StockBadge(stock: StockStatus.outOfStock),
+            StockBadge(stock: StockStatus.onBackorder),
+          ],
+        ),
+      );
+      for (final label in [
+        'Disponible',
+        'Hablar con un asesor',
+        'Bajo pedido',
+      ]) {
+        expect(find.bySemanticsLabel(label), findsOneWidget);
+      }
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      handle.dispose();
+    });
   });
 
   group('TC-103 · RNF-022/027 · estados de UI', () {

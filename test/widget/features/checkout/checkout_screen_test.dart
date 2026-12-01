@@ -61,6 +61,33 @@ void main() {
       }
     });
 
+    testWidgets('avisa que el envío tiene costo y lo informa un asesor, '
+        'antes del botón Pagar y sin "Total a pagar"', (tester) async {
+      await pumpCheckout(tester);
+      expect(
+        find.text('El envío tiene costo y no está incluido.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Su valor varía en cada pedido, por eso lo calculamos después de la '
+          'compra: un asesor de IPR te contactará para informarte el costo '
+          'exacto y acordarlo contigo antes de despachar.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.local_shipping_outlined), findsOneWidget);
+      // El aviso queda por encima del botón «Pagar».
+      expect(
+        tester
+            .getTopLeft(find.text('El envío tiene costo y no está incluido.'))
+            .dy,
+        lessThan(tester.getTopLeft(buttonLabeled('Pagar')).dy),
+      );
+      expect(find.textContaining('Total a pagar'), findsNothing);
+      expect(find.textContaining('transportadora'), findsNothing);
+    });
+
     testWidgets('línea sin nombre se muestra por referencia', (tester) async {
       await pumpCheckout(
         tester,

@@ -223,7 +223,10 @@ void main() {
           tester,
           size: const Size(360, 2400),
         );
-        expect(find.text('Agotado: quítalo para poder pagar'), findsOneWidget);
+        expect(
+          find.text('Hablar con un asesor: quítalo para poder pagar'),
+          findsOneWidget,
+        );
         expect(find.byIcon(Icons.block), findsWidgets);
       },
     );

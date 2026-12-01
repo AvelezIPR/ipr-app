@@ -52,7 +52,7 @@ void main() {
       expect(find.text('SKU 500-0144'), findsOneWidget);
       expect(find.text(r'$ 1.445.000'), findsOneWidget);
       expect(find.text('IVA incluido'), findsOneWidget);
-      expect(find.text('En stock'), findsOneWidget);
+      expect(find.text('Disponible'), findsOneWidget);
       await tester.tap(find.byType(ProductCard));
       expect(taps, 1);
     });
@@ -113,10 +113,36 @@ void main() {
       expect(
         find.bySemanticsLabel(
           'Detector de fugas CO2 R744 Elitech. Elitech. SKU 500-0144. '
-          '1.445.000 pesos, IVA incluido. En stock.',
+          '1.445.000 pesos, IVA incluido. Disponible.',
         ),
         findsOneWidget,
       );
+      handle.dispose();
+    });
+
+    testWidgets('out_of_stock: la tarjeta dice "Hablar con un asesor"', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpApp(
+        tester,
+        ProductCard(
+          product: product(stock: StockStatus.outOfStock),
+          onTap: () {},
+        ),
+        overrides: testOverrides(),
+      );
+      expect(find.text('Hablar con un asesor'), findsOneWidget);
+      expect(find.textContaining('gotado'), findsNothing);
+      expect(find.text('Disponible'), findsNothing);
+      expect(
+        find.bySemanticsLabel(
+          'Detector de fugas CO2 R744 Elitech. Elitech. SKU 500-0144. '
+          '1.445.000 pesos, IVA incluido. Hablar con un asesor.',
+        ),
+        findsOneWidget,
+      );
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
       handle.dispose();
     });
 
@@ -210,7 +236,7 @@ void main() {
       expect(find.text(r'$ 180.000'), findsOneWidget);
       expect(find.text('Ver opciones'), findsOneWidget);
       // El stock del padre no significa nada: se elige una variación.
-      expect(find.text('En stock'), findsNothing);
+      expect(find.text('Disponible'), findsNothing);
       await tester.tap(find.byType(ProductCard));
       expect(taps, 1);
     });

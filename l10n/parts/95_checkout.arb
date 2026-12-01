@@ -66,7 +66,7 @@
   "checkoutFailureUnknown": "Algo salió mal. Inténtalo de nuevo.",
 
   "checkoutResultPaidTitle": "Pago confirmado",
-  "checkoutResultPaidBody": "La tienda confirmó tu pedido.",
+  "checkoutResultPaidBody": "La tienda confirmó tu pedido. Un asesor de IPR te contactará para informarte el costo del envío, que no está incluido, y acordarlo contigo antes de despachar.",
   "checkoutResultPendingTitle": "Pago en verificación",
   "checkoutResultPendingBody": "Todavía no se confirma tu pago, así que no lo damos por exitoso. Tu carrito se conserva. Revisa Mis pedidos para ver el estado.",
   "checkoutResultUnknownTitle": "Estado del pedido por confirmar",

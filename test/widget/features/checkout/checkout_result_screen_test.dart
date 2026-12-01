@@ -142,6 +142,32 @@ void main() {
         });
       }
 
+      testWidgets('pago confirmado: un asesor informará el costo del envío', (
+        tester,
+      ) async {
+        await pumpCheckout(
+          tester,
+          start: _resultRoute,
+          seed: outcome(CheckoutPhase.paid, PaymentState.paid),
+        );
+        expect(
+          find.text(
+            'La tienda confirmó tu pedido. Un asesor de IPR te contactará para '
+            'informarte el costo del envío, que no está incluido, y acordarlo '
+            'contigo antes de despachar.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Total a pagar'), findsNothing);
+        // Solo el pagado habla del envío: lo no pagado no promete despacho.
+        await pumpCheckout(
+          tester,
+          start: _resultRoute,
+          seed: outcome(CheckoutPhase.failed, PaymentState.failed),
+        );
+        expect(find.textContaining('asesor'), findsNothing);
+      });
+
       testWidgets('lo no pagado no promete éxito y conserva el carrito', (
         tester,
       ) async {

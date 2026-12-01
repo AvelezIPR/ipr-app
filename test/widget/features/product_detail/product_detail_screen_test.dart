@@ -27,7 +27,7 @@ void main() {
       expect(find.text('IVA incluido'), findsOneWidget);
       expect(find.text('Oferta'), findsOneWidget);
       expect(find.text(r'Antes $ 1.500.000'), findsOneWidget);
-      expect(find.text('En stock'), findsOneWidget);
+      expect(find.text('Disponible'), findsOneWidget);
       expect(find.byType(StaleBanner), findsNothing);
     });
 
@@ -70,7 +70,7 @@ void main() {
         tester,
         repository: repoWith('ProductDetail.priced.json'),
       );
-      expect(find.text('En stock'), findsOneWidget);
+      expect(find.text('Disponible'), findsOneWidget);
       expect(find.textContaining('unidades'), findsNothing);
       expect(find.textContaining('disponibles'), findsNothing);
     });
@@ -367,22 +367,29 @@ void main() {
   });
 
   group('TC-058 · TC-059 · RF-031 · CR-017 · agotado y bajo pedido', () {
-    testWidgets('agotado: "Agotado", sin compra aunque haya carrito', (
-      tester,
-    ) async {
-      final cart = FakeAddToCart();
-      await pumpProduct(
-        tester,
-        repository: repoWith('ProductDetail.out-of-stock.json'),
-        addToCart: cart,
-      );
-      expect(find.text('Agotado'), findsOneWidget);
-      expect(find.text('Este producto está agotado.'), findsOneWidget);
-      expect(find.text('Agregar al carrito'), findsNothing);
-      expect(find.text('Cantidad'), findsNothing);
-      expect(find.text('Más información'), findsOneWidget);
-      expect(cart.calls, isEmpty);
-    });
+    testWidgets(
+      'out_of_stock: "Hablar con un asesor", sin compra aunque haya carrito',
+      (tester) async {
+        final cart = FakeAddToCart();
+        await pumpProduct(
+          tester,
+          repository: repoWith('ProductDetail.out-of-stock.json'),
+          addToCart: cart,
+        );
+        expect(find.text('Hablar con un asesor'), findsOneWidget);
+        expect(
+          find.text(
+            'Este producto lo atiende un asesor. Escríbenos por WhatsApp.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('gotado'), findsNothing);
+        expect(find.text('Agregar al carrito'), findsNothing);
+        expect(find.text('Cantidad'), findsNothing);
+        expect(find.text('Más información'), findsOneWidget);
+        expect(cart.calls, isEmpty);
+      },
+    );
 
     testWidgets('bajo pedido: con precio pero NO comprable; ofrece consulta', (
       tester,

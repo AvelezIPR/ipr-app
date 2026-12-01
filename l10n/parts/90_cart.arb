@@ -42,7 +42,7 @@
     "placeholders": { "previous": { "type": "int" }, "current": { "type": "int" } }
   },
 
-  "cartStatusOutOfStock": "Agotado: quítalo para poder pagar",
+  "cartStatusOutOfStock": "Hablar con un asesor: quítalo para poder pagar",
   "cartStatusOnBackorder": "Bajo pedido: no se puede comprar en la app",
   "cartStatusPriceOnRequest": "Sin precio: no se puede comprar en la app",
   "cartStatusNotFound": "Ya no está disponible",
@@ -70,7 +70,6 @@
   "cartSubtotalUnverified": "Precios sin verificar: se confirmarán antes de pagar.",
   "cartSubtotalExcluded": "{count, plural, =1{No incluye 1 producto sin precio o no disponible.} other{No incluye {count} productos sin precio o no disponibles.}}",
   "@cartSubtotalExcluded": { "placeholders": { "count": { "type": "int" } } },
-  "cartSummaryNotice": "Los impuestos, el envío (lo eliges en el pago según la transportadora) y el total final se confirman en el pago.",
 
   "cartPayAction": "Pagar",
   "cartPayChecking": "Verificando…",

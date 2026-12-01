@@ -118,9 +118,9 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Imagen 2 de 4'), findsOneWidget);
 
-        // Solo "En stock", sin cantidades (AC-026-4).
-        expect(find.text('En stock'), findsOneWidget);
-        expect(find.text('Agotado'), findsNothing);
+        // Solo "Disponible", sin cantidades (AC-026-4).
+        expect(find.text('Disponible'), findsOneWidget);
+        expect(find.text('Hablar con un asesor'), findsNothing);
         expect(find.textContaining('unidades'), findsNothing);
         expect(find.textContaining('disponibles'), findsNothing);
 
@@ -148,7 +148,7 @@ void main() {
       expect(find.text('Detector de fugas sin imagen'), findsOneWidget);
       expect(find.text('SKU 500-0145'), findsOneWidget);
       expect(find.text(r'$ 1.445.000'), findsOneWidget);
-      expect(find.text('En stock'), findsOneWidget);
+      expect(find.text('Disponible'), findsOneWidget);
     });
   });
 }

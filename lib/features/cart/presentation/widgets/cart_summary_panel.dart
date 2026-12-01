@@ -3,13 +3,15 @@ import 'package:ipr_mobile/features/cart/domain/rules/checkout_gate.dart';
 import 'package:ipr_mobile/l10n/app_localizations.dart';
 import 'package:ipr_mobile/shared/design_system/tokens/spacing_tokens.dart';
 import 'package:ipr_mobile/shared/formatting/cop_format.dart';
+import 'package:ipr_mobile/shared/widgets/shipping_cost_notice.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Resumen del carrito y botón "Pagar" (RF-051, RF-050).
 ///
-/// * Solo muestra el **subtotal informativo** (IVA incluido) y avisa de que
-///   impuestos, envío y total final se confirman en el pago. Nunca una cifra
-///   de "Total a pagar" ni un envío calculado (AC-051-2).
+/// * Solo muestra el **subtotal informativo** (IVA incluido) y avisa de que el
+///   envío tiene costo, no está incluido y un asesor lo informa después de la
+///   compra ([ShippingCostNotice], texto sin cifras). Nunca una cifra de
+///   "Total a pagar" ni un envío calculado (AC-051-2).
 /// * "Pagar" no existe con el carrito vacío; está **deshabilitado**, con el
 ///   motivo a la vista, si hay líneas bloqueantes, cambios sin aceptar, el
 ///   servidor no lo permite o el interruptor `checkoutEnabled` está apagado.
@@ -94,7 +96,7 @@ class CartSummaryPanel extends StatelessWidget {
                 // El aviso va tras el botón: en pantallas pequeñas con texto al 200 %
                 // "Pagar" sigue a la vista y el aviso se desplaza dentro del panel.
                 const SizedBox(height: IprSpace.s2),
-                Text(l10n.cartSummaryNotice, style: theme.textTheme.bodySmall),
+                const ShippingCostNotice(compact: true),
               ],
             ),
           ),

@@ -335,14 +335,58 @@ void main() {
           findsOneWidget,
         );
         expect(find.text(r'$ 150.000'), findsOneWidget);
+        // Aviso del envío (paridad con la web, a5e0124): versión corta.
         expect(
-          find.text(
-            'Los impuestos, el envío (lo eliges en el pago según la transportadora) y el total final se confirman en el pago.',
-          ),
+          find.text('El envío tiene costo y no está incluido.'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Un asesor te informará su valor después de la compra.'),
           findsOneWidget,
         );
       },
     );
+
+    testWidgets('el aviso del envío reemplaza al texto viejo de la '
+        'transportadora y no trae cifras', (tester) async {
+      await pumpCart(
+        tester,
+        lines: [lineOf(4521, 1), lineOf(4522, 1, price: 50000)],
+        validation: _repo([_ok('CartValidation.all-available.json')]),
+      );
+      expect(find.textContaining('transportadora'), findsNothing);
+      expect(find.textContaining('lo eliges en el pago'), findsNothing);
+      expect(find.byIcon(Icons.local_shipping_outlined), findsOneWidget);
+      // El ícono es decorativo: no aporta semántica propia.
+      expect(
+        find.ancestor(
+          of: find.byIcon(Icons.local_shipping_outlined),
+          matching: find.byType(ExcludeSemantics),
+        ),
+        findsWidgets,
+      );
+      expect(find.textContaining('Total a pagar'), findsNothing);
+      // La única cifra del panel es el subtotal informativo.
+      expect(find.textContaining(r'$'), findsWidgets);
+      expect(find.textContaining(RegExp(r'envío.*\$')), findsNothing);
+    });
+
+    testWidgets('el aviso del envío cabe a 200 % sin desbordar (320x568)', (
+      tester,
+    ) async {
+      await pumpCart(
+        tester,
+        lines: [lineOf(4521, 1), lineOf(4522, 1, price: 50000)],
+        validation: _repo([_ok('CartValidation.all-available.json')]),
+        textScale: 2,
+        size: const Size(320, 568),
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        find.text('El envío tiene costo y no está incluido.'),
+        findsOneWidget,
+      );
+    });
 
     testWidgets('no presenta "Total a pagar" ni un envío calculado', (
       tester,
@@ -488,7 +532,10 @@ void main() {
       'marca "Agotado", deshabilita "Pagar" y no emite ninguna petición al tocarlo',
       (tester) async {
         final env = await pumpWithOutOfStock(tester);
-        expect(find.text('Agotado: quítalo para poder pagar'), findsOneWidget);
+        expect(
+          find.text('Hablar con un asesor: quítalo para poder pagar'),
+          findsOneWidget,
+        );
         expect(
           find.text('Hay 1 producto que no se puede comprar'),
           findsOneWidget,
@@ -556,7 +603,10 @@ void main() {
             ),
           ]),
         );
-        expect(find.text('Agotado: quítalo para poder pagar'), findsOneWidget);
+        expect(
+          find.text('Hablar con un asesor: quítalo para poder pagar'),
+          findsOneWidget,
+        );
         expect(find.byType(WhatsAppButton), findsOneWidget);
         expect(find.text('Asesoría por WhatsApp'), findsOneWidget);
 

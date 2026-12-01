@@ -238,7 +238,7 @@ void main() {
       expect(find.text('Detector de fugas CO2 R744 Elitech'), findsOneWidget);
       expect(find.text('SKU 500-0144'), findsOneWidget);
       expect(find.text(r'$ 1.445.000'), findsOneWidget);
-      expect(find.text('En stock'), findsWidgets);
+      expect(find.text('Disponible'), findsWidgets);
     });
 
     testWidgets('AC-003-2 · sin precio: "Más información", nunca cero pesos', (
@@ -250,14 +250,15 @@ void main() {
       expect(find.textContaining(r'$0'), findsNothing);
     });
 
-    testWidgets('AC-003-3 · agotado: "Agotado" y sin acción de compra', (
-      tester,
-    ) async {
-      await pumpHome(tester, repository: _repo(), size: _tall);
-      expect(find.text('Agotado'), findsOneWidget);
-      expect(find.textContaining('carrito'), findsNothing);
-      expect(find.textContaining('Añadir'), findsNothing);
-    });
+    testWidgets(
+      'AC-003-3 · sin compra en línea: "Hablar con un asesor" y sin acción de compra',
+      (tester) async {
+        await pumpHome(tester, repository: _repo(), size: _tall);
+        expect(find.text('Hablar con un asesor'), findsOneWidget);
+        expect(find.textContaining('carrito'), findsNothing);
+        expect(find.textContaining('Añadir'), findsNothing);
+      },
+    );
 
     testWidgets('AC-003-5 · tocar una tarjeta abre la ficha', (tester) async {
       await pumpHome(tester, repository: _repo(), size: _tall);

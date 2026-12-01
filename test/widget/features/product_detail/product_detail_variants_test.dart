@@ -60,7 +60,7 @@ void main() {
       expect(find.text('Voltaje'), findsOneWidget);
       expect(find.text('Diámetro'), findsOneWidget);
       expect(find.text('Agregar al carrito'), findsNothing);
-      expect(find.text('En stock'), findsNothing);
+      expect(find.text('Disponible'), findsNothing);
       final button = tester.widget<FilledButton>(
         find.widgetWithText(FilledButton, 'Selecciona una opción'),
       );
@@ -81,7 +81,7 @@ void main() {
         expect(find.text(r'$ 240.000'), findsOneWidget);
         expect(find.text(r'Antes $ 260.000'), findsOneWidget);
         expect(find.text('SKU 470-0002'), findsOneWidget);
-        expect(find.text('En stock'), findsOneWidget);
+        expect(find.text('Disponible'), findsOneWidget);
         expect(
           find.text('Válvula solenoide de prueba · 220 V / 3/4"'),
           findsOneWidget,

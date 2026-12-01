@@ -42,8 +42,8 @@
     }
   },
   "priceOnRequestSemantics": "Precio bajo consulta. Más información por WhatsApp",
-  "stockInStock": "En stock",
-  "stockOutOfStock": "Agotado",
+  "stockInStock": "Disponible",
+  "stockOutOfStock": "Hablar con un asesor",
   "stockOnBackorder": "Bajo pedido",
   "stockUnknown": "Disponibilidad por confirmar",
   "failureNoConnection": "No tienes conexión. Revisa tu internet.",

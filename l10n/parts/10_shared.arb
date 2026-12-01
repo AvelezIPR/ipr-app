@@ -27,6 +27,9 @@
   "sharedWhatsappWeb": "Abrir WhatsApp en el navegador",
   "sharedWhatsappClose": "Cerrar",
   "sharedWhatsappCallFailed": "No pudimos abrir el marcador del teléfono. Escribe el número en tu teléfono para llamar.",
+  "sharedShippingNoticeTitle": "El envío tiene costo y no está incluido.",
+  "sharedShippingNoticeBodyShort": "Un asesor te informará su valor después de la compra.",
+  "sharedShippingNoticeBodyLong": "Su valor varía en cada pedido, por eso lo calculamos después de la compra: un asesor de IPR te contactará para informarte el costo exacto y acordarlo contigo antes de despachar.",
   "sharedWhatsappAdvice": "Asesoría por WhatsApp",
   "sharedWhatsappQuote": "Cotizar por WhatsApp",
 

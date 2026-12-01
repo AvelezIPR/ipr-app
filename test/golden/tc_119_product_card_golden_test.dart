@@ -116,7 +116,7 @@ void main() {
         expect(find.text('SKU 500-0145'), findsOneWidget);
         expect(find.text(r'$ 1.445.000'), findsOneWidget);
         expect(find.text('IVA incluido'), findsOneWidget);
-        expect(find.text('En stock'), findsOneWidget);
+        expect(find.text('Disponible'), findsOneWidget);
       });
 
       testWidgets('P-LARGO a texto x$scale: se recorta, sin desbordar', (
@@ -137,7 +137,7 @@ void main() {
         expect(name.maxLines, scale >= ProductCard.listVariantScale ? 4 : 2);
         // El precio y el stock siguen presentes pese al nombre largo.
         expect(find.text(r'$ 2.890.000'), findsOneWidget);
-        expect(find.text('En stock'), findsOneWidget);
+        expect(find.text('Disponible'), findsOneWidget);
       });
     }
   });

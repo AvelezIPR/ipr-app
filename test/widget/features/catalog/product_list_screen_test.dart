@@ -73,7 +73,7 @@ void main() {
       expect(find.text('36 resultados'), findsOneWidget);
       expect(find.text(r'$ 1.445.000'), findsWidgets);
       expect(find.text('IVA incluido'), findsWidgets);
-      expect(find.text('En stock'), findsWidgets);
+      expect(find.text('Disponible'), findsWidgets);
       expect(
         bff.to('/products').first.queryParameters['category'],
         'minisplit',
@@ -156,7 +156,7 @@ void main() {
         );
         await pumpCatalog(tester, screen, bff);
         expect(find.byIcon(Icons.image_not_supported_outlined), findsOneWidget);
-        expect(find.text('Agotado'), findsOneWidget);
+        expect(find.text('Hablar con un asesor'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

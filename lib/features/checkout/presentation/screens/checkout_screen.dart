@@ -11,6 +11,7 @@ import 'package:ipr_mobile/features/checkout/presentation/widgets/checkout_widge
 import 'package:ipr_mobile/l10n/app_localizations.dart';
 import 'package:ipr_mobile/shared/design_system/tokens/spacing_tokens.dart';
 import 'package:ipr_mobile/shared/navigation/routes.dart';
+import 'package:ipr_mobile/shared/widgets/shipping_cost_notice.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Orquestador del pago `/checkout` (RF-052..058; requiere sesión).
@@ -90,6 +91,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
             icon: Icons.hourglass_empty,
             text: l10n.checkoutPriorPendingNotice,
           ),
+        const SizedBox(height: IprSpace.s3),
+        // El envío tiene costo aparte y lo informa un asesor después de la
+        // compra: se dice antes del botón «Pagar» (sin cifras, AC-051-2).
+        const ShippingCostNotice(),
         const SizedBox(height: IprSpace.s3),
         ..._status(
           context,
