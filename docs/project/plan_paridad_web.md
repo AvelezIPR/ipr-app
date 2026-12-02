@@ -253,6 +253,8 @@ Cualquier cambio de alcance (D-W01..W03) modifica [scope.md](../01_business/scop
 - **D. Liquidaciones por marca (diferido).** Requiere un campo aditivo en `GET /liquidaciones` (p. ej. `brandGroups`). Valor medio-bajo en móvil; la vitrina rotativa se descarta por P5.
 - **E. Logo de marca en la ficha (diferido).** Requiere `brand.logoUrl` o mover el proveedor de marcas a `shared`, por la regla de capas. Descartado por ahora.
 
+**Ciclo 3 (2026-12-02).** HECHO — aviso de costo del envío (`a5e0124` de la web) en carrito, pago y resultado, con el widget `ShippingCostNotice` en `shared`. HECHO — etiquetas «Disponible» / «Hablar con un asesor» (sin cambio de contrato). HECHO — corrección de CI: el pin del contrato se calcula sobre LF y el verificador normaliza CRLF (`ci/src/public_config_check.dart`); `main` en verde y 2.598 pruebas. EN CURSO — logo de marca en la ficha con el campo aditivo opcional `brand.logoUrl` (resuelve el ítem E diferido). Pendiente de otras personas: integrar el BFF (rama atrasada), D-W07/D-14, Marketing (confirmar «Agotado» → «Hablar con un asesor», cifras D-W06) e Ingeniería (D-08).
+
 ## 8. Orden de ejecución y puertas
 
 1. **Ola 0 (ya)** — Consolidar lo hecho: commit del trabajo visual y del árbol, y decidir `config/dev.json`/`ST-127`.
