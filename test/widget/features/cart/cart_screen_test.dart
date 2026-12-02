@@ -344,6 +344,12 @@ void main() {
           find.text('Un asesor te informará su valor después de la compra.'),
           findsOneWidget,
         );
+        // AC-051-2: el total final no es el del carrito; lo confirma la tienda al pagar.
+        expect(
+          find.text('El total final lo confirma la tienda al pagar.'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Total a pagar'), findsNothing);
       },
     );
 
@@ -533,7 +539,9 @@ void main() {
       (tester) async {
         final env = await pumpWithOutOfStock(tester);
         expect(
-          find.text('Hablar con un asesor: quítalo para poder pagar'),
+          find.text(
+            'Lo atiende un asesor: quítalo del carrito para poder pagar',
+          ),
           findsOneWidget,
         );
         expect(
@@ -604,7 +612,9 @@ void main() {
           ]),
         );
         expect(
-          find.text('Hablar con un asesor: quítalo para poder pagar'),
+          find.text(
+            'Lo atiende un asesor: quítalo del carrito para poder pagar',
+          ),
           findsOneWidget,
         );
         expect(find.byType(WhatsAppButton), findsOneWidget);

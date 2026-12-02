@@ -97,6 +97,12 @@ class CartSummaryPanel extends StatelessWidget {
                 // "Pagar" sigue a la vista y el aviso se desplaza dentro del panel.
                 const SizedBox(height: IprSpace.s2),
                 const ShippingCostNotice(compact: true),
+                // AC-051-2: el total final no es el del carrito, lo confirma la tienda.
+                const SizedBox(height: IprSpace.s2),
+                Text(
+                  l10n.cartSummaryFinalNotice,
+                  style: theme.textTheme.bodySmall,
+                ),
               ],
             ),
           ),
