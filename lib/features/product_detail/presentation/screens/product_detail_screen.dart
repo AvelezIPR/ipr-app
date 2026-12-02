@@ -18,6 +18,7 @@ import 'package:ipr_mobile/shared/domain/image_ref.dart';
 import 'package:ipr_mobile/shared/domain/price_status.dart';
 import 'package:ipr_mobile/shared/formatting/cop_format.dart';
 import 'package:ipr_mobile/shared/navigation/routes.dart';
+import 'package:ipr_mobile/shared/widgets/brand_mark.dart';
 import 'package:ipr_mobile/shared/widgets/price_widgets.dart';
 import 'package:ipr_mobile/shared/widgets/state_widgets.dart';
 import 'package:ipr_mobile/shared/widgets/ui_state.dart';
@@ -165,12 +166,7 @@ class _ProductBodyState extends State<_ProductBody> {
           ProductGallery(images: images, productName: product.name),
           const SizedBox(height: IprSpace.s4),
           if (brand != null && brand.isNotEmpty)
-            Text(
-              brand,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: ipr.textSecondary,
-              ),
-            ),
+            BrandMark(name: brand, logoUrl: summary.brandLogoUrl),
           Semantics(
             header: true,
             child: Text(product.name, style: theme.textTheme.titleLarge),

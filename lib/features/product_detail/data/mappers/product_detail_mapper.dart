@@ -27,6 +27,7 @@ extension ProductDetailMapper on ProductDetailDto {
       sku: sku ?? '',
       brandName: brand?.name,
       brandSlug: brand?.slug,
+      brandLogoUrl: ImageRef.httpsUrlOrNull(brand?.logoUrl),
       price: status,
       regularPrice: regular,
       onSale: priceDto?.onSale ?? false,

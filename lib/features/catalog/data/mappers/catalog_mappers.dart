@@ -151,6 +151,9 @@ ProductSummary? mapProductSummary(Object? json) {
     sku: json['sku'] is String ? json['sku']! as String : '',
     brandName: brand is Map<String, dynamic> ? _string(brand['name']) : null,
     brandSlug: brand is Map<String, dynamic> ? _string(brand['slug']) : null,
+    brandLogoUrl: brand is Map<String, dynamic>
+        ? ImageRef.httpsUrlOrNull(brand['logoUrl'])
+        : null,
     price: PriceStatus.fromContract(
       status: priceMap['status'] is String
           ? priceMap['status']! as String

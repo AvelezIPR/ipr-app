@@ -704,6 +704,17 @@ const _categories = [
   _Category(3, 'ventilacion', 'Ventilación'),
 ];
 
+/// Logo de cada marca (slug → URL https). Es el mismo que sirven `/brands` y
+/// `brand.logoUrl` de la ficha. De momento la demo no tiene URL de logos
+/// verificadas: está vacío (la app cae al nombre de la marca) y se rellena aquí
+/// cuando existan, sin tocar nada más.
+const Map<String, String> _brandLogos = {};
+
+/// Marca de un producto como `BrandRef` (`{name, slug, logoUrl}`) o `null`.
+Json? _brandRef(String? slug) => slug == null
+    ? null
+    : {'name': _brands[slug], 'slug': slug, 'logoUrl': _brandLogos[slug]};
+
 /// Marcas con página propia (slug → nombre).
 const _brands = {
   'ipr': 'IPR',
@@ -747,6 +758,7 @@ final class _Product {
     this.brand,
     this.image,
     this.purchasable = true,
+    this.availability = 'in_stock',
     this.attributes = const {},
     this.axis,
     this.variants = const [],
@@ -768,6 +780,9 @@ final class _Product {
 
   /// `false` = la web muestra "Hablar con un asesor" aunque tenga precio.
   final bool purchasable;
+
+  /// Disponibilidad del contrato (`in_stock`, `out_of_stock`, `on_backorder`).
+  final String availability;
   final Map<String, List<String>> attributes;
 
   /// Producto variable (W1-01): un eje de elección y sus variaciones.
@@ -995,6 +1010,24 @@ const _products = [
         maxQuantity: 3,
       ),
     ],
+  ),
+  // Producto «con asesor» de demostración: con precio pero sin existencias, la
+  // ficha ofrece «Hablar con un asesor» en vez de «Agregar al carrito».
+  _Product(
+    id: 141,
+    slug: 'aire-acondicionado-mini-split-inverter-18000-btu-220v-r410a-gree',
+    name: 'Mini Split Inverter Gree 18000 BTU 220V R410a',
+    sku: '614-0099',
+    amount: 2450000,
+    category: 'aire-acondicionado',
+    brand: 'gree',
+    purchasable: false,
+    availability: 'out_of_stock',
+    attributes: {
+      'Capacidad BTU': ['18000'],
+      'Voltaje': ['220V'],
+      'Refrigerante': ['R410a'],
+    },
   ),
 ];
 
@@ -1495,8 +1528,8 @@ Object? _config(Object? example) {
   };
   data['notices'] = {
     'shipping':
-        'Despachos a toda Colombia desde nuestras sedes principales. El costo '
-        'y el tiempo de envío se confirman al finalizar el pedido.',
+        'Despachos a toda Colombia desde nuestras sedes principales. El envío '
+        'tiene costo: un asesor te informa su valor después de la compra.',
     'warranty':
         'Todos nuestros equipos y repuestos cuentan con garantía directa de '
         'IPR Partes y Repuestos según términos del fabricante.',
@@ -1865,7 +1898,7 @@ List<Json> _brandJson() => [
     {
       'slug': entry.key,
       'name': entry.value,
-      'logoUrl': null,
+      'logoUrl': _brandLogos[entry.key],
       'hasLanding': true,
     },
 ];
@@ -1919,9 +1952,9 @@ Json _summary(_Product p) {
     'slug': p.slug,
     'name': p.name,
     'sku': p.sku,
-    'brand': brand == null ? null : {'name': _brands[brand], 'slug': brand},
+    'brand': _brandRef(brand),
     'price': _priceJson(p.amount, regularAmount: p.regularAmount),
-    'availability': 'in_stock',
+    'availability': p.availability,
     'purchasable': p.purchasable,
     'image': _imageJson(p.image, p.name),
     'categorySlugs': [p.category],
@@ -1939,7 +1972,7 @@ Json _suggestion(_Product p) => {
   'sku': p.sku,
   'brandName': p.brand == null ? null : _brands[p.brand],
   'price': _priceJson(p.amount, regularAmount: p.regularAmount),
-  'availability': 'in_stock',
+  'availability': p.availability,
   'image': _imageJson(p.image, p.name),
 };
 
@@ -2308,9 +2341,7 @@ Json _cartValidate(Object? requestBody) {
         'name': parent.name,
         'sku': variant.sku,
         'variantLabel': variant.option,
-        'brand': parent.brand == null
-            ? null
-            : {'name': _brands[parent.brand], 'slug': parent.brand},
+        'brand': _brandRef(parent.brand),
         'price': _priceJson(variant.amount),
         'availability': 'in_stock',
         'purchasable': true,

@@ -21,6 +21,21 @@ final class ImageRef {
     );
   }
 
+  /// URL https segura (con host y sin credenciales) o `null`. Lectura
+  /// tolerante de un campo de imagen suelto, p. ej. `brand.logoUrl`: lo
+  /// inválido se descarta sin romper la pantalla.
+  static String? httpsUrlOrNull(Object? value) {
+    if (value is! String) return null;
+    final uri = Uri.tryParse(value.trim());
+    if (uri == null ||
+        uri.scheme.toLowerCase() != 'https' ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty) {
+      return null;
+    }
+    return value.trim();
+  }
+
   final String url;
 
   /// Texto alternativo; si viene vacío se usa el nombre del producto.

@@ -122,6 +122,7 @@ final class ProductDetail {
         sku: variant.sku,
         brandName: base.brandName,
         brandSlug: base.brandSlug,
+        brandLogoUrl: base.brandLogoUrl,
         price: variant.price,
         regularPrice: variant.regularPrice,
         onSale: variant.onSale,

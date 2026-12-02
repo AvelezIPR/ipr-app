@@ -331,9 +331,56 @@ void main() {
         (btu['options'] as List<dynamic>).cast<Map<String, dynamic>>().map(
           (o) => o['value'],
         ),
-        ['12000'],
+        ['12000', '18000'],
       );
     });
+
+    test(
+      'la ficha trae brand.logoUrl igual al logo que sirve /brands',
+      () async {
+        final (_, brandsBody) = await get(demo, '/brands');
+        final logos = {
+          for (final b in dataOf(brandsBody)) b['slug']: b['logoUrl'],
+        };
+        final (_, list) = await get(demo, '/products?perPage=24');
+        var checked = 0;
+        for (final item in dataOf(list)) {
+          final summaryBrand = item['brand'] as Map<String, dynamic>?;
+          if (summaryBrand == null) continue;
+          final (status, detail) = await get(demo, '/products/${item['slug']}');
+          expect(status, 200);
+          final data = detail['data'] as Map<String, dynamic>;
+          final brand = data['brand'] as Map<String, dynamic>;
+          expect(brand.containsKey('logoUrl'), isTrue);
+          expect(brand['logoUrl'], logos[brand['slug']]);
+          expect(
+            contract.validate(brand, contract.schema('BrandRef')),
+            isEmpty,
+          );
+          checked++;
+        }
+        expect(checked, greaterThan(5));
+      },
+    );
+
+    test(
+      'producto «con asesor» de Aire: con precio, sin existencias',
+      () async {
+        final (_, list) = await get(
+          demo,
+          '/products?category=aire-acondicionado&perPage=24',
+        );
+        final item = dataOf(list).firstWhere((p) => p['sku'] == '614-0099');
+        expect(item['availability'], 'out_of_stock');
+        expect(item['purchasable'], isFalse);
+        expect((item['price'] as Map<String, dynamic>)['status'], 'priced');
+        final (status, detail) = await get(demo, '/products/${item['slug']}');
+        expect(status, 200);
+        final data = detail['data'] as Map<String, dynamic>;
+        expect(data['availability'], 'out_of_stock');
+        expect(data['purchasable'], isFalse);
+      },
+    );
 
     test('un filtro de atributo reduce el listado', () async {
       final (_, all) = await get(demo, '/products?perPage=24');
