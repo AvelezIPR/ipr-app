@@ -1,5 +1,10 @@
 import 'package:ipr_mobile/shared/navigation/routes.dart';
 
+/// ¿El usuario llegó al login desde «Pagar» (`from` = `/checkout`)? Solo
+/// cuenta una ruta interna conocida (`Routes.safeInternal`).
+bool authComesFromCheckout(String? from) =>
+    Uri.tryParse(Routes.safeInternal(from))?.path == Routes.checkout;
+
 /// Ruta de autenticación ([path]: `Routes.login` o `Routes.register`) con el
 /// parámetro `from` si lo hay.
 ///

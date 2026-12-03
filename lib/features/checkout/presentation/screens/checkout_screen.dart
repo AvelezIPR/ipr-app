@@ -16,7 +16,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Orquestador del pago `/checkout` (RF-052..058; requiere sesión).
 ///
-/// * Resumen de líneas de solo lectura; el precio final lo confirma la tienda.
+/// * Resumen de líneas de solo lectura con importes informativos (sin «Total
+///   a pagar» ni envío, AC-051-2); el precio final lo confirma la tienda.
 /// * El pago se completa en el navegador seguro del sistema (jamás un
 ///   WebView); aquí no se capturan datos de tarjeta (RF-053).
 /// * "Pagar" se deshabilita al tocarlo (una solicitud por intento) y, mientras
@@ -128,6 +129,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen>
             label: l10n.checkoutPayButton,
             onPressed: enabled ? controller.pay : null,
           ),
+          // Qué pasa al tocar «Pagar». Va tras el botón para que no lo aleje
+          // de la vista en pantallas pequeñas.
+          const SizedBox(height: IprSpace.s5),
+          const CheckoutNextSteps(),
         ];
       case CheckoutPhase.revalidating ||
           CheckoutPhase.requestingTicket ||

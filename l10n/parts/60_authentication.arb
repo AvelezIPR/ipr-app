@@ -7,7 +7,9 @@
   "@authenticationRecoveryTitle": { "description": "Título de la pantalla de recuperación (PT-17, RF-042)." },
 
   "authenticationBackToHome": "Volver al inicio",
-  "authenticationSessionExpiredNotice": "Tu sesión terminó. Inicia sesión de nuevo. Tu carrito sigue igual.",
+  "authenticationCheckoutNotice": "Inicia sesión para continuar con tu compra; tu carrito se conserva.",
+  "@authenticationCheckoutNotice": { "description": "Aviso del login cuando el invitado llegó desde «Pagar» (`from=/checkout`). No abre compra de invitado ni promete datos precargados." },
+  "authenticationSessionExpiredNotice":"Tu sesión terminó. Inicia sesión de nuevo. Tu carrito sigue igual.",
   "@authenticationSessionExpiredNotice": { "description": "Aviso superior del login cuando la sesión terminó (AC-044-5)." },
 
   "authenticationFieldLogin": "Correo o usuario",

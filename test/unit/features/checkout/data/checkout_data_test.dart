@@ -15,6 +15,7 @@ import 'package:ipr_mobile/features/checkout/domain/entities/checkout_line.dart'
 import 'package:ipr_mobile/features/checkout/domain/entities/checkout_status.dart';
 import 'package:ipr_mobile/features/checkout/domain/entities/payment_state.dart';
 import 'package:ipr_mobile/features/checkout/domain/entities/pending_checkout.dart';
+import 'package:ipr_mobile/shared/domain/money.dart';
 
 import '../../../../mocks/fake_http_adapter.dart';
 import '../../../../mocks/test_clients.dart';
@@ -114,6 +115,35 @@ void main() {
           CheckoutLine(productId: 988, quantity: 1),
         ]).toJson();
         expect(body, _fixture('CartItemsRequest.valid.json'));
+      });
+
+      test('AC-052-2 · los importes del resumen nunca viajan: con precios o '
+          'sin ellos el cuerpo es idéntico', () {
+        const withoutPrices = [
+          CheckoutLine(productId: 1201, quantity: 2),
+          CheckoutLine(productId: 988, quantity: 1),
+        ];
+        const withPrices = [
+          CheckoutLine(
+            productId: 1201,
+            quantity: 2,
+            name: 'Filtro de aire',
+            unitPrice: Money(100000),
+          ),
+          CheckoutLine(
+            productId: 988,
+            quantity: 1,
+            name: 'Compresor',
+            unitPrice: Money(1500000),
+          ),
+        ];
+        final body = checkoutRequestOf(withPrices).toJson();
+        expect(body, checkoutRequestOf(withoutPrices).toJson());
+        expect(body, _fixture('CartItemsRequest.valid.json'));
+        final encoded = jsonEncode(body);
+        for (final forbidden in ['price', 'Price', '100000', '1500000']) {
+          expect(encoded, isNot(contains(forbidden)), reason: forbidden);
+        }
       });
 
       test('un POST nunca se reintenta (503 → una sola petición)', () async {

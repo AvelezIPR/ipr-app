@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ipr_mobile/core/errors/app_failure.dart';
+import 'package:ipr_mobile/core/session/session_controller.dart';
+import 'package:ipr_mobile/core/session/session_state.dart';
 import 'package:ipr_mobile/features/cart/domain/entities/cart_overview.dart';
 import 'package:ipr_mobile/features/cart/presentation/controllers/cart_controller.dart';
 import 'package:ipr_mobile/features/cart/presentation/widgets/cart_banners.dart';
@@ -167,6 +169,13 @@ class _CartContent extends ConsumerWidget {
     final readiness = ref.watch(cartReadinessProvider);
     final notifier = ref.read(cartProvider.notifier);
     final failure = state.validationFailure;
+    // Sin sesión («Pagar» lleva al login); mientras se lee el almacén
+    // (`SessionUnknown`) no se avisa.
+    final signInRequired = ref.watch(
+      sessionControllerProvider.select(
+        (session) => session is SessionAnonymous || session is SessionExpired,
+      ),
+    );
 
     final blocking = overview.blockingLines.length;
     final changes = overview.pendingAcknowledgements.length;
@@ -254,6 +263,7 @@ class _CartContent extends ConsumerWidget {
           subtotal: overview.subtotal,
           readiness: readiness,
           quantityAdjusted: overview.hasQuantityAdjustments,
+          signInRequired: signInRequired,
           busy: paying || state.revalidating,
           onPay: onPay,
         ),

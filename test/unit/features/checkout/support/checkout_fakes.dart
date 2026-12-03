@@ -249,6 +249,8 @@ List<Override> checkoutTestOverrides({
 }) => [
   appConfigProvider.overrideWithValue(testConfig),
   checkoutCartProvider.overrideWithValue(cart),
+  // Con un carrito doble no hay revalidaciones reales que seguir.
+  checkoutPricesRevisionProvider.overrideWithValue(null),
   checkoutRepositoryProvider.overrideWithValue(repo),
   secureBrowserProvider.overrideWithValue(browser),
   cacheStoreProvider.overrideWithValue(cache),

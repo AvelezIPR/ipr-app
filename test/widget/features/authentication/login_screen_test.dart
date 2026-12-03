@@ -42,6 +42,50 @@ void main() {
       },
     );
 
+    testWidgets('AC-052-1 · llegar desde «Pagar» (from=/checkout) explica por '
+        'qué se pide la sesión y que el carrito se conserva', (tester) async {
+      await pumpAuth(tester, start: '${Routes.login}?from=${Routes.checkout}');
+      expect(
+        find.text(
+          'Inicia sesión para continuar con tu compra; tu carrito se conserva.',
+        ),
+        findsOneWidget,
+      );
+      // No abre compra de invitado ni promete datos precargados.
+      expect(find.textContaining('invitado'), findsNothing);
+      expect(find.textContaining('precarg'), findsNothing);
+    });
+
+    testWidgets('sin from, o desde otra pantalla, no aparece el aviso de '
+        'compra', (tester) async {
+      const notice = 'Inicia sesión para continuar con tu compra';
+      await pumpAuth(tester, start: Routes.login);
+      expect(find.textContaining(notice), findsNothing);
+      await pumpAuth(tester, start: '${Routes.login}?from=/orders');
+      expect(find.textContaining(notice), findsNothing);
+      // Un `from` externo o malformado no cuenta como «Pagar».
+      await pumpAuth(
+        tester,
+        start: '${Routes.login}?from=https://evil.example/checkout',
+      );
+      expect(find.textContaining(notice), findsNothing);
+    });
+
+    testWidgets('el aviso de compra convive con las 4 guías de accesibilidad '
+        'y el texto al 200 % en 320×568', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpAuth(
+        tester,
+        start: '${Routes.login}?from=${Routes.checkout}',
+        textScale: 2,
+        size: const Size(320, 568),
+      );
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+    });
+
     testWidgets(
       'AC-040-4 · doble toque: una sola solicitud y botón deshabilitado',
       (tester) async {

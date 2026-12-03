@@ -89,6 +89,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           AuthBanner(
             message: l10n.authenticationSessionExpiredNotice,
             isError: false,
+          )
+        else if (authComesFromCheckout(widget.from))
+          // Llegó desde «Pagar»: se explica por qué se pide la sesión (no hay
+          // compra de invitado) y que el carrito sigue ahí.
+          AuthBanner(
+            message: l10n.authenticationCheckoutNotice,
+            isError: false,
           ),
         AuthProblemBanner(state: state),
         AuthTextField(

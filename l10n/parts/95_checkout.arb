@@ -12,12 +12,40 @@
   },
   "checkoutLineQuantity": "Cantidad: {quantity}",
   "@checkoutLineQuantity": { "placeholders": { "quantity": { "type": "int" } } },
-  "checkoutPriceNotice": "El precio final lo confirma la tienda al pagar.",
+  "checkoutLineUnitPrice": "× {quantity} · {price} c/u",
+  "@checkoutLineUnitPrice": {
+    "description": "Cantidad y precio unitario informativo de una línea del resumen (web: «× 2 · $ 100.000 c/u»).",
+    "placeholders": { "quantity": { "type": "int" }, "price": { "type": "String" } }
+  },
+  "checkoutLineSemanticsPriced": "{name}, cantidad {quantity}, {unit} pesos cada uno, {total} pesos la línea",
+  "@checkoutLineSemanticsPriced": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "quantity": { "type": "int" },
+      "unit": { "type": "String" },
+      "total": { "type": "String" }
+    }
+  },
+  "checkoutSubtotalLabel": "Subtotal (IVA incluido)",
+  "checkoutSubtotalSemantics": "Subtotal, {amount} pesos, IVA incluido",
+  "@checkoutSubtotalSemantics": { "placeholders": { "amount": { "type": "String" } } },
+  "checkoutSubtotalExcluded": "{count, plural, =1{No incluye 1 producto sin precio.} other{No incluye {count} productos sin precio.}}",
+  "@checkoutSubtotalExcluded": { "placeholders": { "count": { "type": "int" } } },
+  "checkoutPriceNotice":"El precio final lo confirma la tienda al pagar.",
   "checkoutSecureNotice": "El pago se completa de forma segura en tu navegador; no guardamos datos de tarjeta.",
   "checkoutNeedsConnection": "Necesitas conexión a internet para pagar.",
   "checkoutPriorPendingNotice": "Tienes un pedido con pago en verificación. Revísalo en Mis pedidos antes de pagar de nuevo para no duplicarlo.",
 
-  "checkoutEmptyTitle": "Tu carrito está vacío",
+  "checkoutNextStepsTitle": "Siguiente paso",
+  "@checkoutNextStepsTitle": { "description": "Texto de la web (CheckoutPage), adaptado a la app solo donde dice «en tu navegador»." },
+  "checkoutNextStep1": "Te llevamos al checkout seguro de IPR en tu navegador.",
+  "checkoutNextStep2": "Allí confirmas tus datos y la dirección de entrega.",
+  "checkoutNextStep3": "Pagas tus productos con el medio que elijas.",
+  "checkoutNextStep4": "Un asesor te contacta para informarte el valor del envío y acordarlo antes de despachar.",
+  "checkoutNextStepSemantics": "Paso {number}: {text}",
+  "@checkoutNextStepSemantics": { "placeholders": { "number": { "type": "int" }, "text": { "type": "String" } } },
+
+  "checkoutEmptyTitle":"Tu carrito está vacío",
   "checkoutEmptyBody": "Agrega productos para poder pagar.",
   "checkoutEmptyAction": "Ver catálogo",
 
