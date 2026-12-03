@@ -64,7 +64,8 @@ String? computeRedirect({
 }
 
 /// Router de la app. Pila por pestaña con `StatefulShellRoute.indexedStack`
-/// (Inicio `/`, Catálogo `/catalog`, Carrito `/cart`, Cuenta `/account`).
+/// (Inicio `/`, Catálogo `/catalog`, Carrito `/cart`, Cuenta `/account`), todo
+/// dentro de un `ShellRoute` que dibuja la barra inferior en cada pantalla.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = _RouterRefresh();
   ref
@@ -86,118 +87,148 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       session: ref.read(sessionControllerProvider),
     ),
     routes: [
-      StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => ShellScaffold(shell: shell),
-        branches: [
-          StatefulShellBranch(
-            routes: [
-              GoRoute(path: Routes.home, builder: (c, s) => const HomeScreen()),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.catalog,
-                builder: (c, s) => const CatalogScreen(),
+      // Marco común: la barra inferior aparece en TODAS las pantallas, no solo
+      // en las pestañas. Solo `/update-required` queda fuera (bloquea la app).
+      ShellRoute(
+        builder: (context, state, child) =>
+            AppNavigationFrame(location: state.uri.path, child: child),
+        routes: [
+          StatefulShellRoute.indexedStack(
+            builder: (context, state, shell) => shell,
+            branches: [
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: Routes.home,
+                    builder: (c, s) => const HomeScreen(),
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: Routes.catalog,
+                    builder: (c, s) => const CatalogScreen(),
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: Routes.cart,
+                    builder: (c, s) => const CartScreen(),
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: Routes.account,
+                    builder: (c, s) => const AccountScreen(),
+                  ),
+                ],
               ),
             ],
           ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(path: Routes.cart, builder: (c, s) => const CartScreen()),
-            ],
+          GoRoute(
+            path: Routes.login,
+            builder: (c, s) => LoginScreen(from: s.uri.queryParameters['from']),
           ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.account,
-                builder: (c, s) => const AccountScreen(),
-              ),
-            ],
+          GoRoute(
+            path: Routes.register,
+            builder: (c, s) =>
+                RegisterScreen(from: s.uri.queryParameters['from']),
+          ),
+          GoRoute(
+            path: Routes.passwordRecovery,
+            builder: (c, s) => const PasswordRecoveryScreen(),
+          ),
+          GoRoute(
+            path: Routes.catalogList,
+            builder: (c, s) => ProductListScreen(
+              categorySlug: s.uri.queryParameters['category'],
+              btuSlug: s.uri.queryParameters['btu'],
+            ),
+          ),
+          GoRoute(path: Routes.brands, builder: (c, s) => const BrandsScreen()),
+          GoRoute(
+            path: '${Routes.brandPrefix}/:slug',
+            builder: (c, s) =>
+                BrandLandingScreen(slug: s.pathParameters['slug']!),
+          ),
+          GoRoute(path: Routes.sale, builder: (c, s) => const SaleScreen()),
+          GoRoute(
+            path: Routes.search,
+            builder: (c, s) =>
+                SearchScreen(initialQuery: s.uri.queryParameters['q']),
+          ),
+          GoRoute(
+            path: '${Routes.productPrefix}/:slug',
+            builder: (c, s) =>
+                ProductDetailScreen(slug: s.pathParameters['slug']!),
+          ),
+          GoRoute(
+            path: Routes.checkout,
+            builder: (c, s) => const CheckoutScreen(),
+          ),
+          GoRoute(
+            path: Routes.checkoutResult,
+            builder: (c, s) => CheckoutResultScreen(
+              order: s.uri.queryParameters['order'],
+              status: s.uri.queryParameters['status'],
+            ),
+          ),
+          GoRoute(path: Routes.orders, builder: (c, s) => const OrdersScreen()),
+          GoRoute(
+            path: '${Routes.orders}/:orderId',
+            builder: (c, s) {
+              final id = int.tryParse(s.pathParameters['orderId'] ?? '');
+              return (id != null && id > 0)
+                  ? OrderDetailScreen(orderId: id)
+                  : const OrdersScreen();
+            },
+          ),
+          GoRoute(
+            path: Routes.profile,
+            builder: (c, s) => const ProfileScreen(),
+          ),
+          GoRoute(
+            path: Routes.changePassword,
+            builder: (c, s) => const ChangePasswordScreen(),
+          ),
+          GoRoute(
+            path: Routes.addresses,
+            builder: (c, s) => const AddressesScreen(),
+          ),
+          GoRoute(
+            path: Routes.deleteAccount,
+            builder: (c, s) => const DeleteAccountScreen(),
+          ),
+          GoRoute(
+            path: Routes.dataRights,
+            builder: (c, s) => const DataRightsScreen(),
+          ),
+          GoRoute(
+            path: Routes.branches,
+            builder: (c, s) => const BranchesScreen(),
+          ),
+          GoRoute(
+            path: '${Routes.branches}/:slug',
+            builder: (c, s) =>
+                BranchDetailScreen(slug: s.pathParameters['slug']!),
+          ),
+          GoRoute(
+            path: Routes.btu,
+            builder: (c, s) => const BtuCalculatorScreen(),
+          ),
+          GoRoute(path: Routes.support, builder: (c, s) => const HelpScreen()),
+          GoRoute(path: Routes.pqrs, builder: (c, s) => const PqrsScreen()),
+          GoRoute(path: Routes.legal, builder: (c, s) => const LegalScreen()),
+          GoRoute(
+            path: Routes.engineering,
+            builder: (c, s) => const EngineeringScreen(),
           ),
         ],
-      ),
-      GoRoute(
-        path: Routes.login,
-        builder: (c, s) => LoginScreen(from: s.uri.queryParameters['from']),
-      ),
-      GoRoute(
-        path: Routes.register,
-        builder: (c, s) => RegisterScreen(from: s.uri.queryParameters['from']),
-      ),
-      GoRoute(
-        path: Routes.passwordRecovery,
-        builder: (c, s) => const PasswordRecoveryScreen(),
-      ),
-      GoRoute(
-        path: Routes.catalogList,
-        builder: (c, s) => ProductListScreen(
-          categorySlug: s.uri.queryParameters['category'],
-          btuSlug: s.uri.queryParameters['btu'],
-        ),
-      ),
-      GoRoute(path: Routes.brands, builder: (c, s) => const BrandsScreen()),
-      GoRoute(
-        path: '${Routes.brandPrefix}/:slug',
-        builder: (c, s) => BrandLandingScreen(slug: s.pathParameters['slug']!),
-      ),
-      GoRoute(path: Routes.sale, builder: (c, s) => const SaleScreen()),
-      GoRoute(
-        path: Routes.search,
-        builder: (c, s) =>
-            SearchScreen(initialQuery: s.uri.queryParameters['q']),
-      ),
-      GoRoute(
-        path: '${Routes.productPrefix}/:slug',
-        builder: (c, s) => ProductDetailScreen(slug: s.pathParameters['slug']!),
-      ),
-      GoRoute(path: Routes.checkout, builder: (c, s) => const CheckoutScreen()),
-      GoRoute(
-        path: Routes.checkoutResult,
-        builder: (c, s) => CheckoutResultScreen(
-          order: s.uri.queryParameters['order'],
-          status: s.uri.queryParameters['status'],
-        ),
-      ),
-      GoRoute(path: Routes.orders, builder: (c, s) => const OrdersScreen()),
-      GoRoute(
-        path: '${Routes.orders}/:orderId',
-        builder: (c, s) {
-          final id = int.tryParse(s.pathParameters['orderId'] ?? '');
-          return (id != null && id > 0)
-              ? OrderDetailScreen(orderId: id)
-              : const OrdersScreen();
-        },
-      ),
-      GoRoute(path: Routes.profile, builder: (c, s) => const ProfileScreen()),
-      GoRoute(
-        path: Routes.changePassword,
-        builder: (c, s) => const ChangePasswordScreen(),
-      ),
-      GoRoute(
-        path: Routes.addresses,
-        builder: (c, s) => const AddressesScreen(),
-      ),
-      GoRoute(
-        path: Routes.deleteAccount,
-        builder: (c, s) => const DeleteAccountScreen(),
-      ),
-      GoRoute(
-        path: Routes.dataRights,
-        builder: (c, s) => const DataRightsScreen(),
-      ),
-      GoRoute(path: Routes.branches, builder: (c, s) => const BranchesScreen()),
-      GoRoute(
-        path: '${Routes.branches}/:slug',
-        builder: (c, s) => BranchDetailScreen(slug: s.pathParameters['slug']!),
-      ),
-      GoRoute(path: Routes.btu, builder: (c, s) => const BtuCalculatorScreen()),
-      GoRoute(path: Routes.support, builder: (c, s) => const HelpScreen()),
-      GoRoute(path: Routes.pqrs, builder: (c, s) => const PqrsScreen()),
-      GoRoute(path: Routes.legal, builder: (c, s) => const LegalScreen()),
-      GoRoute(
-        path: Routes.engineering,
-        builder: (c, s) => const EngineeringScreen(),
       ),
       GoRoute(
         path: Routes.updateRequired,
