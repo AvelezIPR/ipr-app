@@ -181,6 +181,8 @@
   "homeFeaturedTitle": "Más vendidos",
   "homeBrandsTitle": "Marcas",
   "homeBrandsSeeAll": "Ver todas las marcas",
+  "homeBrandsNotFoundTitle": "¿No encuentras tu marca?",
+  "homeBrandsNotFoundBody": "Trabajamos con muchas más marcas. Contáctanos y te ayudamos a encontrar los repuestos que necesitas.",
   "homeBrandSemantics": "Marca {name}",
   "@homeBrandSemantics": {
     "placeholders": {
@@ -193,6 +195,7 @@
   "homeShortcutsTitle": "Más accesos",
   "homeShortcutSale": "Liquidaciones",
   "homeShortcutBranches": "Sedes",
+  "homeShortcutEngineering": "Equipo de Ingeniería",
   "homeShortcutCall": "Llamar a la línea de atención",
   "homeCallFailed": "No pudimos abrir el marcador del teléfono.",
   "homeLinkFailed": "No pudimos abrir el enlace.",
@@ -467,6 +470,7 @@
   },
   "catalogEmptyCommercialWhatsappMsgGeneric": "¡Hola IPR! Quiero comprar productos de esta categoría.",
   "catalogEmptyCommercialSubcategoriesTitle": "Subcategorías disponibles",
+  "catalogSubcategoriesLabel": "Subcategorías",
   "catalogBtuFilterLabel": "Capacidad BTU",
   "catalogBtuOptionLabel": "{capacity} BTU",
   "@catalogBtuOptionLabel": {
@@ -613,6 +617,18 @@
     }
   },
   "productDetailLinkOpenFailed": "No se pudo abrir el enlace.",
+  "productDetailReferenceTitle": "Referencia",
+  "productDetailReferenceBrand": "Marca",
+  "productDetailReferenceSku": "SKU",
+  "productDetailReferenceCategory": "Categoría",
+  "productDetailReferenceCategoryLink": "Ver productos de la categoría {name}",
+  "@productDetailReferenceCategoryLink": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "productDetailQuantityLabel": "Cantidad",
   "productDetailQuantityDecrease": "Reducir cantidad",
   "productDetailQuantityIncrease": "Aumentar cantidad",
@@ -660,6 +676,10 @@
     "description": "Título de la pantalla de recuperación (PT-17, RF-042)."
   },
   "authenticationBackToHome": "Volver al inicio",
+  "authenticationCheckoutNotice": "Inicia sesión para continuar con tu compra; tu carrito se conserva.",
+  "@authenticationCheckoutNotice": {
+    "description": "Aviso del login cuando el invitado llegó desde «Pagar» (`from=/checkout`). No abre compra de invitado ni promete datos precargados."
+  },
   "authenticationSessionExpiredNotice": "Tu sesión terminó. Inicia sesión de nuevo. Tu carrito sigue igual.",
   "@authenticationSessionExpiredNotice": {
     "description": "Aviso superior del login cuando la sesión terminó (AC-044-5)."
@@ -1122,7 +1142,11 @@
   "supportPqrsSubmit": "Enviar solicitud",
   "supportPqrsSubmitting": "Enviando...",
   "supportPqrsSuccessTitle": "Solicitud enviada",
-  "supportPqrsSuccessBody": "Su solicitud fue enviada correctamente al buzón corporativo de atención.",
+  "supportPqrsSuccessBody": "Su solicitud fue enviada correctamente al buzón corporativo de atención. Pronto nos comunicaremos con usted.",
+  "@supportPqrsSuccessBody": {
+    "description": "Segunda frase tomada de la web (api/pqrs): «Pronto nos comunicaremos con usted.»; no promete un plazo."
+  },
+  "supportPqrsAlternateIntro": "Si lo prefieres, también puedes comunicarte con nosotros por estos canales de atención.",
   "supportPqrsErrorRateLimit": "Demasiadas solicitudes, inténtelo de nuevo en unos minutos.",
   "supportPqrsErrorServer": "No se pudo enviar, intente más tarde.",
   "supportPqrsErrorName": "Ingresa un nombre entre 3 y 120 caracteres.",
@@ -1161,6 +1185,56 @@
   "@branchesOpenDetailsSemantics": {
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "branchesSearchLabel": "Busca la sede más cercana",
+  "branchesSearchHint": "Escribe parte del nombre para filtrar resultados",
+  "branchesSearchClear": "Borrar búsqueda",
+  "branchesCountAll": "{branches, plural, =1{1 sede o sucursal} other{{branches} sedes y sucursales}} en {cities, plural, =1{1 ciudad} other{{cities} ciudades}} de Colombia",
+  "@branchesCountAll": {
+    "placeholders": {
+      "branches": {
+        "type": "int"
+      },
+      "cities": {
+        "type": "int"
+      }
+    }
+  },
+  "branchesCountMatches": "{count, plural, =1{Coincide 1 sede} other{Coinciden {count} sedes}} con «{query}»",
+  "@branchesCountMatches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "branchesSearchEmptyTitle": "Sin resultados para «{query}»",
+  "@branchesSearchEmptyTitle": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "branchesSearchEmptyBody": "Prueba con otro nombre de ciudad o sede, por ejemplo: Guayabal, Carabobo o Centro.",
+  "branchesOtherTitle": "¿Otras sedes en {city}?",
+  "@branchesOtherTitle": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "branchesOtherBody": "Encuentra el punto de venta IPR más cercano a tu negocio en {city}.",
+  "@branchesOtherBody": {
+    "placeholders": {
+      "city": {
         "type": "String"
       }
     }
@@ -1419,6 +1493,7 @@
       }
     }
   },
+  "cartPayHintSignIn": "Para pagar necesitas iniciar sesión; tu carrito se conserva.",
   "cartPayAction": "Pagar",
   "cartPayChecking": "Verificando…",
   "cartPayHintUnverified": "Antes de pagar verificaremos precios y disponibilidad. Para pagar necesitas conexión a internet.",
@@ -1471,10 +1546,75 @@
       }
     }
   },
+  "checkoutLineUnitPrice": "× {quantity} · {price} c/u",
+  "@checkoutLineUnitPrice": {
+    "description": "Cantidad y precio unitario informativo de una línea del resumen (web: «× 2 · $ 100.000 c/u»).",
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutLineSemanticsPriced": "{name}, cantidad {quantity}, {unit} pesos cada uno, {total} pesos la línea",
+  "@checkoutLineSemanticsPriced": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutSubtotalLabel": "Subtotal (IVA incluido)",
+  "checkoutSubtotalSemantics": "Subtotal, {amount} pesos, IVA incluido",
+  "@checkoutSubtotalSemantics": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutSubtotalExcluded": "{count, plural, =1{No incluye 1 producto sin precio.} other{No incluye {count} productos sin precio.}}",
+  "@checkoutSubtotalExcluded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "checkoutPriceNotice": "El precio final lo confirma la tienda al pagar.",
   "checkoutSecureNotice": "El pago se completa de forma segura en tu navegador; no guardamos datos de tarjeta.",
   "checkoutNeedsConnection": "Necesitas conexión a internet para pagar.",
   "checkoutPriorPendingNotice": "Tienes un pedido con pago en verificación. Revísalo en Mis pedidos antes de pagar de nuevo para no duplicarlo.",
+  "checkoutNextStepsTitle": "Siguiente paso",
+  "@checkoutNextStepsTitle": {
+    "description": "Texto de la web (CheckoutPage), adaptado a la app solo donde dice «en tu navegador»."
+  },
+  "checkoutNextStep1": "Te llevamos al checkout seguro de IPR en tu navegador.",
+  "checkoutNextStep2": "Allí confirmas tus datos y la dirección de entrega.",
+  "checkoutNextStep3": "Pagas tus productos con el medio que elijas.",
+  "checkoutNextStep4": "Un asesor te contacta para informarte el valor del envío y acordarlo antes de despachar.",
+  "checkoutNextStepSemantics": "Paso {number}: {text}",
+  "@checkoutNextStepSemantics": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutEmptyTitle": "Tu carrito está vacío",
   "checkoutEmptyBody": "Agrega productos para poder pagar.",
   "checkoutEmptyAction": "Ver catálogo",
