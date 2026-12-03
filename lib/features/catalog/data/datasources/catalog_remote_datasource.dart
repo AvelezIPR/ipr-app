@@ -4,7 +4,6 @@ import 'package:ipr_mobile/core/network/request_cancellation.dart';
 import 'package:ipr_mobile/core/network/result.dart';
 import 'package:ipr_mobile/features/catalog/domain/entities/filter_dimension.dart';
 import 'package:ipr_mobile/features/catalog/domain/entities/product_query.dart';
-import 'package:ipr_mobile/features/catalog/domain/entities/product_sort.dart';
 
 /// Construye los parámetros de `GET /products`, `/liquidaciones` o `/search`
 /// **solo con lo que el contrato admite** (`openapi.yaml`): `category`,
@@ -19,10 +18,7 @@ ApiRequest buildProductRequest(ProductQuery query) {
   if (query.scope.kind == ListKind.sale) {
     return ApiRequest.get(
       '/liquidaciones',
-      query: {
-        ...base,
-        if (filters.sort != ProductSort.defaultSort) 'sort': filters.sort.value,
-      },
+      query: {...base, 'sort': filters.sort.value},
     );
   }
 
@@ -39,9 +35,7 @@ ApiRequest buildProductRequest(ProductQuery query) {
   final category = filters.category?.slug ?? query.scope.categorySlug;
   if (category != null) params['category'] = category;
   if (query.scope.kind == ListKind.brand) params['brand'] = query.scope.slug;
-  if (filters.sort != ProductSort.defaultSort) {
-    params['sort'] = filters.sort.value;
-  }
+  params['sort'] = filters.sort.value;
 
   // Opciones elegidas agrupadas por clave (en el orden elegido), con los
   // máximos del contrato (5 valores por clave, 5 atributos).

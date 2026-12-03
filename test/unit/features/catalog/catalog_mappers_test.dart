@@ -288,13 +288,18 @@ void main() {
       }) => ProductQuery(scope: scope, filters: filters, page: page);
 
       test(
-        'categoría: category, page y perPage; sin sort si es el de contrato',
+        'categoría: category, page, perPage y sort (popularidad por defecto)',
         () {
           final r = buildProductRequest(
             q(const ListScope.category('minisplit')),
           );
           expect(r.path, '/products');
-          expect(r.query, {'page': 1, 'perPage': 24, 'category': 'minisplit'});
+          expect(r.query, {
+            'page': 1,
+            'perPage': 24,
+            'category': 'minisplit',
+            'sort': 'popularity',
+          });
           expect(r.requiresAuth, isFalse);
           expect(r.method, 'GET');
         },
@@ -304,7 +309,39 @@ void main() {
         expect(buildProductRequest(q(const ListScope.all())).query, {
           'page': 1,
           'perPage': 24,
+          'sort': 'popularity',
         });
+      });
+
+      test('el orden por defecto es popularidad y viaja siempre en sort=', () {
+        expect(ProductSort.defaultSort, ProductSort.popularity);
+        expect(ProductFilters.empty.sort, ProductSort.popularity);
+        for (final sort in ProductSort.values) {
+          final filters = ProductFilters.empty.withSort(sort);
+          expect(
+            buildProductRequest(
+              q(const ListScope.category('minisplit'), filters: filters),
+            ).query!['sort'],
+            sort.value,
+          );
+          expect(
+            buildProductRequest(
+              q(const ListScope.brand('elitech'), filters: filters),
+            ).query!['sort'],
+            sort.value,
+          );
+          expect(
+            buildProductRequest(q(const ListScope.sale(), filters: filters))
+                .query!['sort'],
+            sort.value,
+          );
+        }
+      });
+
+      test('liquidaciones sin elegir orden también envía popularity', () {
+        final r = buildProductRequest(q(const ListScope.sale()));
+        expect(r.path, '/liquidaciones');
+        expect(r.query, {'page': 1, 'perPage': 24, 'sort': 'popularity'});
       });
 
       test('AC-013-2 · marca + categoría + atributo a la vez', () {

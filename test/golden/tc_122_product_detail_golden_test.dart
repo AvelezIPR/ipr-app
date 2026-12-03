@@ -106,7 +106,8 @@ void main() {
         );
 
         // Contenido (AC-026-1).
-        expect(find.text('Copeland'), findsOneWidget);
+        // La marca sale en la cabecera y en el bloque «Referencia».
+        expect(find.text('Copeland'), findsAtLeastNWidgets(1));
         expect(find.text('Compresor scroll 24.000 BTU R410A'), findsOneWidget);
         expect(find.text('SKU 500-0144'), findsOneWidget);
         expect(find.text(r'$ 1.234.567'), findsOneWidget);

@@ -778,8 +778,10 @@ void main() {
       (tester) async {
         servePages(pages: 1);
         await pumpCatalog(tester, screen, bff);
-        expect(find.text('Ordenar: Más recientes'), findsOneWidget);
-        await tester.tap(find.text('Ordenar: Más recientes'));
+        expect(find.text('Ordenar: Más populares'), findsOneWidget);
+        // Por defecto, popularidad (como la web) y siempre en `sort=`.
+        expect(bff.to('/products').first.queryParameters['sort'], 'popularity');
+        await tester.tap(find.text('Ordenar: Más populares'));
         await settle(tester);
         for (final label in [
           'Más recientes',
@@ -804,7 +806,7 @@ void main() {
           const Offset(0, 30000),
         );
         await settle(tester);
-        await tester.tap(find.text('Ordenar: Más recientes'));
+        await tester.tap(find.text('Ordenar: Más populares'));
         await settle(tester);
         await tester.tap(inSheet('Precio: menor a mayor'));
         await settle(tester);

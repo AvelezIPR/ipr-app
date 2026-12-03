@@ -95,6 +95,7 @@
   "@catalogEmptyCommercialWhatsappMsg": { "placeholders": { "category": { "type": "String" } } },
   "catalogEmptyCommercialWhatsappMsgGeneric": "¡Hola IPR! Quiero comprar productos de esta categoría.",
   "catalogEmptyCommercialSubcategoriesTitle": "Subcategorías disponibles",
+  "catalogSubcategoriesLabel": "Subcategorías",
   "catalogBtuFilterLabel": "Capacidad BTU",
   "catalogBtuOptionLabel": "{capacity} BTU",
   "@catalogBtuOptionLabel": { "placeholders": { "capacity": { "type": "String" } } }

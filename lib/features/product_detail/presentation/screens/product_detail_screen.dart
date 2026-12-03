@@ -8,6 +8,7 @@ import 'package:ipr_mobile/features/product_detail/presentation/widgets/product_
 import 'package:ipr_mobile/features/product_detail/presentation/widgets/product_description.dart';
 import 'package:ipr_mobile/features/product_detail/presentation/widgets/product_gallery.dart';
 import 'package:ipr_mobile/features/product_detail/presentation/widgets/product_notices.dart';
+import 'package:ipr_mobile/features/product_detail/presentation/widgets/product_reference.dart';
 import 'package:ipr_mobile/features/product_detail/presentation/widgets/purchase_box.dart';
 import 'package:ipr_mobile/features/product_detail/presentation/widgets/variant_selector.dart';
 import 'package:ipr_mobile/l10n/app_localizations.dart';
@@ -207,6 +208,12 @@ class _ProductBodyState extends State<_ProductBody> {
           ),
           const SizedBox(height: IprSpace.s4),
           ProductAttributes(attributes: product.attributes),
+          const SizedBox(height: IprSpace.s4),
+          ProductReference(
+            brandName: summary.brandName,
+            sku: product.sku,
+            categories: product.categories,
+          ),
           const SizedBox(height: IprSpace.s5),
         ],
       ),

@@ -38,6 +38,11 @@ Future<void> _pump(
   textScale: textScale,
 );
 
+/// El nombre de la marca dentro de la insignia de la cabecera (el bloque
+/// «Referencia» repite la marca más abajo, fuera de ella).
+Finder _markText(String name) =>
+    find.descendant(of: find.byType(BrandMark), matching: find.text(name));
+
 void main() {
   const allowed = 'https://staging.invalid/brands/gree.png';
 
@@ -60,7 +65,7 @@ void main() {
   testWidgets('sin logo: el texto de la marca, sin imagen', (tester) async {
     await _pump(tester, _product());
     expect(find.byType(CachedNetworkImage), findsNothing);
-    expect(find.text('Gree'), findsOneWidget);
+    expect(_markText('Gree'), findsOneWidget);
   });
 
   testWidgets('host no permitido: texto de respaldo y nunca se pide', (
@@ -71,7 +76,7 @@ void main() {
       _product(logoUrl: 'https://evil.invalid/brands/gree.png'),
     );
     expect(find.byType(CachedNetworkImage), findsNothing);
-    expect(find.text('Gree'), findsOneWidget);
+    expect(_markText('Gree'), findsOneWidget);
   });
 
   testWidgets('http con host permitido tampoco se pinta', (tester) async {
@@ -80,7 +85,7 @@ void main() {
       _product(logoUrl: 'http://staging.invalid/brands/gree.png'),
     );
     expect(find.byType(CachedNetworkImage), findsNothing);
-    expect(find.text('Gree'), findsOneWidget);
+    expect(_markText('Gree'), findsOneWidget);
   });
 
   testWidgets('sin marca no se pinta nada', (tester) async {
