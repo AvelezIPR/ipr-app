@@ -8,6 +8,7 @@ import 'package:ipr_mobile/shared/domain/image_ref.dart';
 import 'package:ipr_mobile/shared/navigation/routes.dart';
 import 'package:ipr_mobile/shared/widgets/product_image.dart';
 import 'package:ipr_mobile/shared/widgets/state_widgets.dart';
+import 'package:ipr_mobile/shared/widgets/whatsapp_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Directorio de marcas (`/catalog/brands`, PT-05, RF-016): todas las marcas
@@ -43,7 +44,51 @@ class BrandsScreen extends ConsumerWidget {
               ),
             ),
             for (final brand in brands) _BrandTile(brand: brand),
+            const _BrandNotFoundCard(),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// «¿No encuentras tu marca?» (web: `/marcas`): invita a escribir por
+/// WhatsApp, el canal corporativo de la app, en vez de replicar `/contacto`.
+class _BrandNotFoundCard extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(IprSpace.s4),
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(IprSpace.s4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.homeBrandsNotFoundTitle,
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              const SizedBox(height: IprSpace.s2),
+              Text(
+                l10n.homeBrandsNotFoundBody,
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: IprSpace.s4),
+              WhatsAppButton(
+                label: l10n.actionContactWhatsApp,
+                message: l10n.sharedWhatsappMsgAdvice,
+              ),
+            ],
+          ),
         ),
       ),
     );

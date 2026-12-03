@@ -1,8 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ipr_mobile/core/providers.dart';
 import 'package:ipr_mobile/features/home/domain/entities/home_brand.dart';
 import 'package:ipr_mobile/features/home/domain/entities/home_category.dart';
 import 'package:ipr_mobile/l10n/app_localizations.dart';
 import 'package:ipr_mobile/shared/design_system/category_icons.dart';
 import 'package:ipr_mobile/shared/design_system/tokens/spacing_tokens.dart';
+import 'package:ipr_mobile/shared/widgets/brand_mark.dart';
 import 'package:ipr_mobile/shared/widgets/ipr_card.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -166,14 +169,19 @@ class CategoryTile extends StatelessWidget {
 }
 
 /// Marcas con página propia como botones (RF-004). Cantidad acotada: el
-/// directorio completo está en el acceso "Ver todas las marcas".
+/// directorio completo está en el acceso "Ver todas las marcas". Con logo (y
+/// host permitido) el botón muestra el logo, como la web; si no, el nombre.
 class BrandChips extends StatelessWidget {
   const new({
     required this.brands,
     required this.onTap,
     super.key,
-    this.maxShown = 12,
+    this.maxShown = defaultMaxShown,
   });
+
+  /// Tope por defecto. Los botones se acomodan en varias filas y el logo no
+  /// crece con la fuente, así que subirlo no desborda a 200 %.
+  static const int defaultMaxShown = 18;
 
   final List<HomeBrand> brands;
   final void Function(HomeBrand brand) onTap;
@@ -191,6 +199,7 @@ class BrandChips extends StatelessWidget {
       children: [
         for (final brand in brands.take(maxShown))
           Semantics(
+            container: true,
             button: true,
             excludeSemantics: true,
             label: l10n.homeBrandSemantics(brand.name),
@@ -201,10 +210,37 @@ class BrandChips extends StatelessWidget {
                 shape: const StadiumBorder(),
               ),
               onPressed: () => onTap(brand),
-              child: Text(brand.name),
+              child: _BrandChipLabel(brand: brand),
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Contenido de un botón de marca: el logo con [BrandMark] cuando hay uno
+/// cargable (host permitido) y, si no, el nombre en texto. El logo es
+/// decorativo: lo que se anuncia es la etiqueta del botón ("Marca {name}").
+class _BrandChipLabel extends ConsumerWidget {
+  const new({required this.brand});
+
+  /// Ancho fijo de la zona del logo: `BrandMark` se alinea al inicio y se
+  /// estiraría hasta el borde del `Wrap`.
+  static const double _logoWidth = 104;
+
+  final HomeBrand brand;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final logo = brand.logoUrl;
+    if (logo == null || !ref.watch(mediaHostPolicyProvider).isAllowed(logo)) {
+      return Text(brand.name);
+    }
+    return SizedBox(
+      width: _logoWidth,
+      child: ExcludeSemantics(
+        child: BrandMark(name: brand.name, logoUrl: logo),
+      ),
     );
   }
 }

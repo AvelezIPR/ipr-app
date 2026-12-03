@@ -266,10 +266,7 @@ class HomeScreen extends ConsumerWidget {
                     onTap: () => unawaited(context.push(Routes.branches)),
                   ),
                 ],
-              if (btuEnabled) ...[
-                const SizedBox(height: IprSpace.s5),
-                HomeBtuCard(onTap: () => unawaited(context.push(Routes.btu))),
-              ],
+              // Como en la web: Marcas va antes de la calculadora de BTU.
               HomeSection(
                 title: l10n.homeBrandsTitle,
                 state: brands,
@@ -285,6 +282,10 @@ class HomeScreen extends ConsumerWidget {
                       unawaited(context.push(Routes.brand(brand.slug))),
                 ),
               ),
+              if (btuEnabled) ...[
+                const SizedBox(height: IprSpace.s5),
+                HomeBtuCard(onTap: () => unawaited(context.push(Routes.btu))),
+              ],
               const SizedBox(height: IprSpace.s5),
               Semantics(
                 header: true,
@@ -310,6 +311,12 @@ class HomeScreen extends ConsumerWidget {
                 icon: Icons.storefront_outlined,
                 label: l10n.homeShortcutBranches,
                 onTap: () => unawaited(context.push(Routes.branches)),
+              ),
+              const SizedBox(height: IprSpace.s2),
+              ShortcutTile(
+                icon: Icons.engineering_outlined,
+                label: l10n.homeShortcutEngineering,
+                onTap: () => unawaited(context.push(Routes.engineering)),
               ),
               if (dial != null && dial.isNotEmpty) ...[
                 const SizedBox(height: IprSpace.s2),

@@ -1,14 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ipr_mobile/core/providers.dart';
 import 'package:ipr_mobile/features/branches/domain/entities/branch.dart';
 import 'package:ipr_mobile/features/branches/domain/rules/branch_maps_uri.dart';
+import 'package:ipr_mobile/features/branches/domain/rules/branch_search.dart';
 import 'package:ipr_mobile/features/branches/presentation/controllers/branches_controller.dart';
 import 'package:ipr_mobile/l10n/app_localizations.dart';
 import 'package:ipr_mobile/shared/design_system/tokens/spacing_tokens.dart';
+import 'package:ipr_mobile/shared/navigation/routes.dart';
 import 'package:ipr_mobile/shared/widgets/product_image.dart';
 import 'package:ipr_mobile/shared/widgets/state_widgets.dart';
+import 'package:ipr_mobile/shared/widgets/ui_state.dart';
 import 'package:ipr_mobile/shared/widgets/whatsapp_button.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -75,6 +79,11 @@ class _BranchDetailBody extends ConsumerWidget {
     final theme = Theme.of(context);
     final mapsUri = branch.upcoming ? null : buildBranchMapsUri(branch);
     final whatsapp = branch.upcoming ? null : branch.whatsappNumber;
+    // Solo con el listado ya cargado: si no está, el bloque simplemente no sale.
+    final others = switch (ref.watch(branchesProvider)) {
+      UiData<List<Branch>>(:final value) => otherBranchesInCity(branch, value),
+      _ => const <Branch>[],
+    };
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(IprSpace.s4),
@@ -188,7 +197,77 @@ class _BranchDetailBody extends ConsumerWidget {
               ],
             ],
           ],
+          if (others.isNotEmpty) ...[
+            const SizedBox(height: IprSpace.s5),
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.branchesOtherTitle(branch.city),
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+            const SizedBox(height: IprSpace.s1),
+            Text(
+              l10n.branchesOtherBody(branch.city),
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: IprSpace.s3),
+            for (final other in others) ...[
+              _OtherBranchTile(branch: other),
+              const SizedBox(height: IprSpace.s2),
+            ],
+          ],
         ],
+      ),
+    );
+  }
+}
+
+/// Una de las otras sedes de la misma ciudad: toda la fila abre su ficha.
+class _OtherBranchTile extends StatelessWidget {
+  const new({required this.branch});
+
+  final Branch branch;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    void open() => unawaited(context.push(Routes.branchDetail(branch.slug)));
+    return Semantics(
+      button: true,
+      excludeSemantics: true,
+      label: l10n.branchesOpenDetailsSemantics(branch.name),
+      onTap: open,
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: open,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: IprSpace.minTapTarget),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: IprSpace.s4,
+                vertical: IprSpace.s3,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      branch.name,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                  ),
+                  const SizedBox(width: IprSpace.s2),
+                  Icon(
+                    Icons.chevron_right,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

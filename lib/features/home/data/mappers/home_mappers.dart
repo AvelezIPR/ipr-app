@@ -34,7 +34,7 @@ List<HomeBrand> mapBrands(List<Map<String, dynamic>> items) => [
     if ((dto.slug?.isNotEmpty ?? false) &&
         (dto.name?.isNotEmpty ?? false) &&
         (dto.hasLanding ?? false))
-      HomeBrand(slug: dto.slug!, name: dto.name!),
+      HomeBrand(slug: dto.slug!, name: dto.name!, logoUrl: dto.logoUrl),
 ];
 
 /// Ciudades con sedes, agrupadas desde `/stores`. Se descartan las sedes sin
