@@ -109,8 +109,19 @@ FilterDimension? _dimension(Object? json) {
 
 /// `ProductPage` (`{data: [...], meta: {...}}`) de `listProducts`,
 /// `listClearanceProducts` y la búsqueda interna de marca.
+///
+/// Solo quedan los productos con foto ([ProductSummary.hasPhoto]); los demás
+/// se cuentan en `hiddenCount` y se descuentan del total informado (el total
+/// es aproximado cuando hay ocultos en páginas que aún no se han cargado).
 ProductPage mapProductPage(Object? body, {required int requestedPage}) {
-  final items = [for (final item in _dataList(body)) ?mapProductSummary(item)];
+  final legible = [
+    for (final item in _dataList(body)) ?mapProductSummary(item),
+  ];
+  final items = [
+    for (final p in legible)
+      if (p.hasPhoto) p,
+  ];
+  final hidden = legible.length - items.length;
   final meta = (body! as Map<String, dynamic>)['meta'];
   final m = meta is Map<String, dynamic> ? meta : const <String, dynamic>{};
   final page = m['page'] is int ? m['page']! as int : requestedPage;
@@ -118,13 +129,17 @@ ProductPage mapProductPage(Object? body, {required int requestedPage}) {
   final hasMore = m['hasMore'] is bool
       ? m['hasMore']! as bool
       : (totalPages != null && page < totalPages);
+  final total = m['total'] is int ? m['total'] as int : null;
   return ProductPage(
     items: items,
     page: page,
     hasMore: hasMore,
     perPage: m['perPage'] is int ? m['perPage'] as int : null,
-    total: m['total'] is int ? m['total'] as int : null,
+    total: total == null
+        ? null
+        : (total - hidden < items.length ? items.length : total - hidden),
     totalPages: totalPages,
+    hiddenCount: hidden,
   );
 }
 

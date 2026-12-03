@@ -161,7 +161,7 @@ void main() {
       // Sin precio → "Más información", nunca $0; no comprable.
       expect(items[1].price, isA<OnRequest>());
       expect(items[1].canAddToCart, isFalse);
-      expect(items[1].image, isNull);
+      expect(items[1].hasPhoto, isTrue);
       expect(items[2].availability, StockStatus.outOfStock);
       expect(items[2].canAddToCart, isFalse);
       // Valor nuevo del servidor y precio 0: tolerado.

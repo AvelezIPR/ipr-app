@@ -11,9 +11,15 @@ final class ProductPage {
     this.perPage,
     this.total,
     this.totalPages,
+    this.hiddenCount = 0,
   });
 
+  /// Productos visibles de la página (solo con foto, [ProductSummary.hasPhoto]).
   final List<ProductSummary> items;
+
+  /// Productos legibles que se ocultaron por no tener foto. Sirve para no
+  /// confundir una página «sin productos visibles» con el final del listado.
+  final int hiddenCount;
   final int page;
   final int? perPage;
 

@@ -159,7 +159,7 @@ void main() {
       final p = mapProductSummary(fixture('ProductSummary.on-request.json'))!;
       expect(p.price, isA<OnRequest>());
       expect(p.canAddToCart, isFalse);
-      expect(p.image, isNull);
+      expect(p.hasPhoto, isTrue);
     });
 
     test(
@@ -234,6 +234,24 @@ void main() {
       expect(page.perPage, 24);
       expect(page.hasMore, isTrue);
     });
+
+    test(
+      'regla IPR · oculta los productos sin foto y los descuenta del total',
+      () {
+        final page = mapProductPage({
+          'data': [
+            product(1),
+            product(2, base: 'ProductSummary.no-image.json'),
+            product(3),
+          ],
+          'meta': {'page': 1, 'total': 60, 'hasMore': true},
+        }, requestedPage: 1);
+        expect(page.items.map((p) => p.id), [1, 3]);
+        expect(page.hiddenCount, 1);
+        expect(page.total, 59);
+        expect(page.hasMore, isTrue);
+      },
+    );
 
     test('sin meta: hasMore es falso y la página es la pedida', () {
       final page = mapProductPage({

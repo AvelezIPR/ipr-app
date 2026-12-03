@@ -68,6 +68,11 @@ final class ProductSummary {
   bool get canAddToCart =>
       stock_rules.canAddToCart(price: price, stock: availability);
 
+  /// ¿Trae foto? Regla de negocio de IPR: en los listados (catálogo,
+  /// búsqueda, sugerencias y portada) solo se muestran productos con foto; los
+  /// que no la tienen se ocultan al mapear la respuesta.
+  bool get hasPhoto => image != null;
+
   /// Importe regular tachado solo cuando es una oferta real (mayor que el
   /// precio vigente).
   Money? get strikeThroughPrice {

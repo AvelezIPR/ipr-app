@@ -9,9 +9,14 @@ final class SearchPage {
     required this.page,
     required this.hasMore,
     required this.total,
+    this.hiddenCount = 0,
   });
 
+  /// Resultados visibles (solo con foto, [ProductSummary.hasPhoto]).
   final List<ProductSummary> items;
+
+  /// Resultados legibles ocultos por no tener foto.
+  final int hiddenCount;
 
   /// Página solicitada (1..50).
   final int page;

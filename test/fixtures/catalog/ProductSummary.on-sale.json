@@ -15,6 +15,6 @@
   },
   "availability": "in_stock",
   "purchasable": true,
-  "image": null,
+  "image": { "url": "https://cdn.example.test/p/102.jpg", "alt": "Foto del producto", "width": 800, "height": 800 },
   "categorySlugs": ["minisplit"]
 }

@@ -132,13 +132,28 @@ class SearchResultsController extends Notifier<SearchResultsState> {
     if (!_isCurrent(generation)) return;
 
     final ui = switch (result) {
-      Ok<SearchPage>(:final value) => UiData(_append(listing, value)),
+      Ok<SearchPage>(:final value) => _afterPage(_append(listing, value)),
       Err<SearchPage>(:final failure) => UiData(
         listing.copyWith(isLoadingMore: false, loadMoreFailure: failure),
       ),
     };
     state = SearchResultsState(query: query, ui: ui);
+    // Página sin resultados nuevos (todos sin foto): se sigue pidiendo para
+    // que la lista no quede sin avanzar.
+    if (result is Ok<SearchPage> &&
+        ui is UiData<SearchListing> &&
+        ui.value.items.length == listing.items.length &&
+        ui.value.hasMore) {
+      await loadMore();
+    }
   }
+
+  /// Si tras recorrer todas las páginas no quedó ningún resultado visible, es
+  /// «sin resultados».
+  UiState<SearchListing> _afterPage(SearchListing merged) =>
+      merged.items.isEmpty && !merged.hasMore
+      ? const UiEmpty<SearchListing>()
+      : UiData(merged);
 
   SearchListing _append(SearchListing listing, SearchPage next) {
     final known = {for (final p in listing.items) p.id};
@@ -164,7 +179,11 @@ class SearchResultsController extends Notifier<SearchResultsState> {
     if (!_isCurrent(generation)) return;
 
     final ui = switch (result) {
-      Ok<SearchPage>(:final value) when value.items.isEmpty =>
+      // Una primera página con todo oculto (sin foto) y más páginas no es
+      // «sin resultados»: se sigue con la siguiente.
+      Ok<SearchPage>(:final value)
+          when value.items.isEmpty &&
+              !(value.hasMore && value.hiddenCount > 0) =>
         const UiEmpty<SearchListing>(),
       Ok<SearchPage>(:final value) => UiData(
         SearchListing(
@@ -177,6 +196,9 @@ class SearchResultsController extends Notifier<SearchResultsState> {
       Err<SearchPage>(:final failure) => UiFailure<SearchListing>(failure),
     };
     state = SearchResultsState(query: query, ui: ui);
+    if (ui is UiData<SearchListing> && ui.value.items.isEmpty) {
+      await loadMore();
+    }
   }
 
   /// Cancela la petición anterior y crea la de la petición actual.

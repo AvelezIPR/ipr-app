@@ -14,5 +14,5 @@
     "taxIncluded": true
   },
   "availability": "in_stock",
-  "image": null
+  "image": { "url": "https://cdn.example.test/p/108.jpg", "alt": "Foto del producto", "width": 800, "height": 800 }
 }

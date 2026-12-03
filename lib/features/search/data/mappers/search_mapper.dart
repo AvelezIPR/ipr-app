@@ -25,18 +25,27 @@ SearchPage mapSearchPage(Object? json, {required int page}) {
   if (data is! List<Object?>) {
     throw const FormatException('search: falta data');
   }
-  final items = [for (final raw in data) ?_product(raw)];
-  if (data.isNotEmpty && items.isEmpty) {
+  final legible = [for (final raw in data) ?_product(raw)];
+  if (data.isNotEmpty && legible.isEmpty) {
     throw const FormatException('search: ningún elemento legible');
   }
+  // Solo se muestran productos con foto; el total informado se descuenta de
+  // los ocultos de esta página (aproximado si hay más páginas).
+  final items = [
+    for (final p in legible)
+      if (p.hasPhoto) p,
+  ];
+  final hidden = legible.length - items.length;
   final meta = _map(root?['meta']);
   final hasMore = meta?['hasMore'] == true && page < searchMaxPage;
-  final total = meta?['total'];
+  final rawTotal = meta?['total'];
+  final total = rawTotal is int ? rawTotal - hidden : items.length;
   return SearchPage(
     items: items,
     page: page,
     hasMore: hasMore,
-    total: total is int && total >= items.length ? total : items.length,
+    total: total >= items.length ? total : items.length,
+    hiddenCount: hidden,
   );
 }
 
@@ -47,11 +56,15 @@ SearchSuggestions mapSearchSuggestions(Object? json) {
   if (raw is! List<Object?>) {
     throw const FormatException('suggestions: falta data.items');
   }
-  final items = [for (final entry in raw) ?_suggestion(entry)].take(6).toList();
-  final total = data?['total'];
+  // Solo sugerencias con foto (misma regla que los listados).
+  final legible = [for (final entry in raw) ?_suggestion(entry)];
+  final items = legible.where((s) => s.image != null).take(6).toList();
+  final hidden = legible.where((s) => s.image == null).length;
+  final rawTotal = data?['total'];
+  final total = rawTotal is int ? rawTotal - hidden : items.length;
   return SearchSuggestions(
     items: items,
-    total: total is int && total >= items.length ? total : items.length,
+    total: total >= items.length ? total : items.length,
   );
 }
 

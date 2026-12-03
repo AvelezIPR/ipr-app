@@ -15,6 +15,6 @@
   },
   "availability": "discontinued",
   "purchasable": false,
-  "image": null,
+  "image": { "url": "https://cdn.example.test/p/103.jpg", "alt": "Foto del producto", "width": 800, "height": 800 },
   "categorySlugs": []
 }
