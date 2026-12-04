@@ -395,7 +395,12 @@ void main() {
         expect(cards(), findsNWidgets(2));
         // Sin filtros: el contrato de liquidaciones solo admite orden.
         expect(find.text('Filtros'), findsNothing);
-        expect(find.text('Ordenar: Más recientes'), findsOneWidget);
+        expect(find.text('Ordenar: Más populares'), findsOneWidget);
+        // El orden por defecto (popularidad) viaja siempre en `sort`.
+        expect(
+          bff.to('/liquidaciones').single.queryParameters['sort'],
+          'popularity',
+        );
       },
     );
 
@@ -413,7 +418,7 @@ void main() {
     ) async {
       serveSale();
       await pumpCatalog(tester, screen, bff);
-      await tester.tap(find.text('Ordenar: Más recientes'));
+      await tester.tap(find.text('Ordenar: Más populares'));
       await settle(tester);
       await tester.tap(
         find.descendant(

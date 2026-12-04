@@ -13,6 +13,22 @@
   "branchesOpenDetailsSemantics": "Abrir ficha de la sede {name}",
   "@branchesOpenDetailsSemantics": { "placeholders": { "name": { "type": "String" } } },
 
+  "branchesSearchLabel": "Busca la sede más cercana",
+  "branchesSearchHint": "Escribe parte del nombre para filtrar resultados",
+  "branchesSearchClear": "Borrar búsqueda",
+  "branchesCountAll": "{branches, plural, =1{1 sede o sucursal} other{{branches} sedes y sucursales}} en {cities, plural, =1{1 ciudad} other{{cities} ciudades}} de Colombia",
+  "@branchesCountAll": { "placeholders": { "branches": { "type": "int" }, "cities": { "type": "int" } } },
+  "branchesCountMatches": "{count, plural, =1{Coincide 1 sede} other{Coinciden {count} sedes}} con «{query}»",
+  "@branchesCountMatches": { "placeholders": { "count": { "type": "int" }, "query": { "type": "String" } } },
+  "branchesSearchEmptyTitle": "Sin resultados para «{query}»",
+  "@branchesSearchEmptyTitle": { "placeholders": { "query": { "type": "String" } } },
+  "branchesSearchEmptyBody": "Prueba con otro nombre de ciudad o sede, por ejemplo: Guayabal, Carabobo o Centro.",
+
+  "branchesOtherTitle": "¿Otras sedes en {city}?",
+  "@branchesOtherTitle": { "placeholders": { "city": { "type": "String" } } },
+  "branchesOtherBody": "Encuentra el punto de venta IPR más cercano a tu negocio en {city}.",
+  "@branchesOtherBody": { "placeholders": { "city": { "type": "String" } } },
+
   "branchesDetailTitle": "Detalle de sede",
   "branchesAddressLabel": "Dirección",
   "branchesPhonesLabel": "Teléfonos",

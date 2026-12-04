@@ -24,21 +24,26 @@ final class CategoryDto {
 
 /// DTO de `Brand` (`openapi.yaml`).
 final class BrandDto {
-  const new({this.slug, this.name, this.hasLanding});
+  const new({this.slug, this.name, this.logoUrl, this.hasLanding});
 
   factory fromJson(Map<String, dynamic> json) {
     final slug = json['slug'];
     final name = json['name'];
+    final logoUrl = json['logoUrl'];
     final hasLanding = json['hasLanding'];
     return BrandDto(
       slug: slug is String ? slug : null,
       name: name is String ? name : null,
+      logoUrl: logoUrl is String && logoUrl.trim().isNotEmpty
+          ? logoUrl.trim()
+          : null,
       hasLanding: hasLanding is bool ? hasLanding : null,
     );
   }
 
   final String? slug;
   final String? name;
+  final String? logoUrl;
   final bool? hasLanding;
 }
 

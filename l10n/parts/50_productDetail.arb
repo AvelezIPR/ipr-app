@@ -44,6 +44,13 @@
   },
   "productDetailLinkOpenFailed": "No se pudo abrir el enlace.",
 
+  "productDetailReferenceTitle": "Referencia",
+  "productDetailReferenceBrand": "Marca",
+  "productDetailReferenceSku": "SKU",
+  "productDetailReferenceCategory": "Categoría",
+  "productDetailReferenceCategoryLink": "Ver productos de la categoría {name}",
+  "@productDetailReferenceCategoryLink": { "placeholders": { "name": { "type": "String" } } },
+
   "productDetailQuantityLabel": "Cantidad",
   "productDetailQuantityDecrease": "Reducir cantidad",
   "productDetailQuantityIncrease": "Aumentar cantidad",

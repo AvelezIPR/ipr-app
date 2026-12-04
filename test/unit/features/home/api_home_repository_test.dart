@@ -129,6 +129,26 @@ void main() {
       expect(result.valueOrNull!.value.map((b) => b.slug), ['elitech']);
       expect(result.valueOrNull!.value.single.name, 'Elitech');
     });
+
+    test('Ciclo 5 · conserva logoUrl y lo lee de forma tolerante', () async {
+      adapter.enqueue(
+        ok(
+          listBody([
+            fixture('Brand.valid.json'),
+            {'slug': 'a', 'name': 'A', 'hasLanding': true, 'logoUrl': 5},
+            {'slug': 'b', 'name': 'B', 'hasLanding': true, 'logoUrl': '  '},
+            {'slug': 'c', 'name': 'C', 'hasLanding': true},
+          ]),
+        ),
+      );
+      final brands = (await repo.brands()).valueOrNull!.value;
+      expect(brands.map((b) => b.logoUrl), [
+        'https://cdn.example.test/brands/elitech.png',
+        null,
+        null,
+        null,
+      ]);
+    });
   });
 
   group('M1 · RF-003 · más vendidos (listProducts?sort=popularity)', () {
@@ -161,7 +181,7 @@ void main() {
       // Sin precio → "Más información", nunca $0; no comprable.
       expect(items[1].price, isA<OnRequest>());
       expect(items[1].canAddToCart, isFalse);
-      expect(items[1].image, isNull);
+      expect(items[1].hasPhoto, isTrue);
       expect(items[2].availability, StockStatus.outOfStock);
       expect(items[2].canAddToCart, isFalse);
       // Valor nuevo del servidor y precio 0: tolerado.

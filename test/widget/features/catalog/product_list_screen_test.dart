@@ -145,19 +145,43 @@ void main() {
       },
     );
 
+    testWidgets('regla IPR · los productos sin foto no se listan', (
+      tester,
+    ) async {
+      bff.on(
+        '/products',
+        (_) => FakeHttpAdapter.json(
+          productPage([
+            product(1),
+            product(2, base: 'ProductSummary.no-image.json'),
+          ]),
+        ),
+      );
+      await pumpCatalog(tester, screen, bff);
+      expect(find.byType(ProductCard), findsOneWidget);
+      expect(find.byIcon(Icons.image_not_supported_outlined), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets(
-      'AC-011-4 · producto sin imagen: marcador sin romper el diseño',
+      'regla IPR · primera página toda sin foto: sigue con la siguiente',
       (tester) async {
-        bff.on(
-          '/products',
-          (_) => FakeHttpAdapter.json(
-            productPage([product(1, base: 'ProductSummary.no-image.json')]),
-          ),
-        );
+        bff.on('/products', (o) {
+          final page = o.queryParameters['page'] as int;
+          return FakeHttpAdapter.json(
+            page == 1
+                ? productPage([
+                    product(1, base: 'ProductSummary.no-image.json'),
+                    product(2, base: 'ProductSummary.no-image.json'),
+                  ], hasMore: true)
+                : productPage([product(3)], page: 2),
+          );
+        });
         await pumpCatalog(tester, screen, bff);
-        expect(find.byIcon(Icons.image_not_supported_outlined), findsOneWidget);
-        expect(find.text('Hablar con un asesor'), findsOneWidget);
-        expect(tester.takeException(), isNull);
+        await settle(tester);
+        expect(find.byType(ProductCard), findsOneWidget);
+        expect(find.text('No hay productos en esta categoría'), findsNothing);
+        expect(bff.to('/products'), hasLength(2));
       },
     );
 
@@ -754,8 +778,10 @@ void main() {
       (tester) async {
         servePages(pages: 1);
         await pumpCatalog(tester, screen, bff);
-        expect(find.text('Ordenar: Más recientes'), findsOneWidget);
-        await tester.tap(find.text('Ordenar: Más recientes'));
+        expect(find.text('Ordenar: Más populares'), findsOneWidget);
+        // Por defecto, popularidad (como la web) y siempre en `sort=`.
+        expect(bff.to('/products').first.queryParameters['sort'], 'popularity');
+        await tester.tap(find.text('Ordenar: Más populares'));
         await settle(tester);
         for (final label in [
           'Más recientes',
@@ -780,7 +806,7 @@ void main() {
           const Offset(0, 30000),
         );
         await settle(tester);
-        await tester.tap(find.text('Ordenar: Más recientes'));
+        await tester.tap(find.text('Ordenar: Más populares'));
         await settle(tester);
         await tester.tap(inSheet('Precio: menor a mayor'));
         await settle(tester);

@@ -37,10 +37,21 @@ final checkoutCartProvider = Provider<CheckoutCart>((ref) {
   return CartCheckoutAdapter(ref);
 });
 
-/// Líneas del carrito para el resumen de solo lectura.
-final checkoutLinesProvider = Provider<List<CheckoutLine>>(
-  (ref) => ref.watch(checkoutCartProvider).lines,
+/// Marca que cambia con cada revalidación del carrito (la que trae los precios
+/// vigentes). Es un proveedor aparte de [checkoutCartProvider] a propósito:
+/// reconstruir el adaptador en pleno `revalidate` dejaría su `Ref` inservible.
+/// Las pruebas con un carrito doble lo sustituyen por un valor fijo.
+final checkoutPricesRevisionProvider = Provider<Object?>(
+  (ref) => ref.watch(cartProvider.select((state) => state.validation)),
 );
+
+/// Líneas del carrito para el resumen de solo lectura. Se recalculan también
+/// al llegar una revalidación (solo presentación: el ticket sigue siendo
+/// `{id, quantity}`).
+final checkoutLinesProvider = Provider<List<CheckoutLine>>((ref) {
+  ref.watch(checkoutPricesRevisionProvider);
+  return ref.watch(checkoutCartProvider).lines;
+});
 
 /// Reloj inyectable (pruebas).
 final checkoutNowProvider = Provider<DateTime Function()>(

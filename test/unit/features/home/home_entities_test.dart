@@ -22,6 +22,22 @@ void main() {
       expect(a, isNot(const HomeBrand(slug: 'otra', name: 'Elitech')));
     });
 
+    test('HomeBrand distingue el logo', () {
+      const a = HomeBrand(
+        slug: 'elitech',
+        name: 'Elitech',
+        logoUrl: 'https://x/a.png',
+      );
+      const b = HomeBrand(
+        slug: 'elitech',
+        name: 'Elitech',
+        logoUrl: 'https://x/a.png',
+      );
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+      expect(a, isNot(const HomeBrand(slug: 'elitech', name: 'Elitech')));
+    });
+
     test('SectionData: por defecto los datos no son obsoletos', () {
       expect(const SectionData([1]).stale, isFalse);
       expect(const SectionData([1], stale: true).stale, isTrue);

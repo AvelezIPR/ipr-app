@@ -12,6 +12,7 @@ import 'package:ipr_mobile/shared/domain/money.dart';
 import 'package:ipr_mobile/shared/formatting/date_format.dart';
 import 'package:ipr_mobile/shared/navigation/routes.dart';
 import 'package:ipr_mobile/shared/widgets/sensitive_screen.dart';
+import 'package:ipr_mobile/shared/widgets/shipping_cost_notice.dart';
 import 'package:ipr_mobile/shared/widgets/state_widgets.dart';
 import 'package:ipr_mobile/shared/widgets/ui_state.dart';
 import 'package:material_ui/material_ui.dart';
@@ -141,6 +142,12 @@ class _DetailBody extends StatelessWidget {
           amount: summary.total,
           emphasized: true,
         ),
+        // Sin envío cobrado en el pedido: el envío tiene costo aparte y un
+        // asesor lo informa (solo texto, sin cifras, AC-051-2).
+        if (shipping == null || shipping.isZero) ...[
+          const SizedBox(height: IprSpace.s4),
+          const ShippingCostNotice(compact: true),
+        ],
       ],
     );
   }

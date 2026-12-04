@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ipr_mobile/core/errors/app_failure.dart';
 import 'package:ipr_mobile/core/network/result.dart';
+import 'package:ipr_mobile/core/session/session_controller.dart';
 import 'package:ipr_mobile/features/cart/domain/entities/cart_line.dart';
 import 'package:ipr_mobile/features/cart/domain/entities/cart_validation.dart';
 import 'package:ipr_mobile/shared/domain/money.dart';
@@ -12,6 +13,7 @@ import 'package:ipr_mobile/shared/widgets/state_widgets.dart';
 import 'package:ipr_mobile/shared/widgets/whatsapp_button.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../mocks/fake_session_remote.dart' show fakeTokens;
 import 'cart_harness.dart';
 
 FakeCartValidationRepository _repo(List<Result<CartValidation>> results) =>
@@ -344,6 +346,12 @@ void main() {
           find.text('Un asesor te informará su valor después de la compra.'),
           findsOneWidget,
         );
+        // AC-051-2: el total final no es el del carrito; lo confirma la tienda al pagar.
+        expect(
+          find.text('El total final lo confirma la tienda al pagar.'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Total a pagar'), findsNothing);
       },
     );
 
@@ -473,6 +481,57 @@ void main() {
     );
   });
 
+  group('AC-052-1 · pista bajo «Pagar» para quien no tiene sesión', () {
+    const hint = 'Para pagar necesitas iniciar sesión; tu carrito se conserva.';
+
+    testWidgets('invitado: la pista aparece bajo «Pagar», que sigue activo '
+        '(no hay compra de invitado: lleva al login)', (tester) async {
+      final env = await pumpCart(
+        tester,
+        lines: [lineOf(4521, 1), lineOf(4522, 1, price: 50000)],
+        validation: _repo([_ok('CartValidation.all-available.json')]),
+      );
+      await env.container.read(sessionControllerProvider.notifier).restore();
+      await tester.pumpAndSettle();
+      expect(find.text(hint), findsOneWidget);
+      expect(isEnabled(tester, payButton), isTrue);
+      expect(
+        tester.getTopLeft(find.text(hint)).dy,
+        greaterThan(tester.getTopLeft(payButton).dy),
+      );
+      // Sigue sin «Total a pagar» ni envío calculado (AC-051-2).
+      expect(find.textContaining('Total a pagar'), findsNothing);
+    });
+
+    testWidgets('con sesión la pista no aparece', (tester) async {
+      final env = await pumpCart(
+        tester,
+        lines: [lineOf(4521, 1), lineOf(4522, 1, price: 50000)],
+        validation: _repo([_ok('CartValidation.all-available.json')]),
+      );
+      await env.container
+          .read(sessionControllerProvider.notifier)
+          .setSession(fakeTokens('a'));
+      await tester.pumpAndSettle();
+      expect(find.text(hint), findsNothing);
+      expect(isEnabled(tester, payButton), isTrue);
+    });
+
+    testWidgets('cabe a 200 % sin desbordar (320x568)', (tester) async {
+      final env = await pumpCart(
+        tester,
+        lines: [lineOf(4521, 1), lineOf(4522, 1, price: 50000)],
+        validation: _repo([_ok('CartValidation.all-available.json')]),
+        textScale: 2,
+        size: const Size(320, 568),
+      );
+      await env.container.read(sessionControllerProvider.notifier).restore();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text(hint), findsOneWidget);
+    });
+  });
+
   group('TC-045 · AC-050-2 · cambio de precio', () {
     testWidgets(
       'muestra precio anterior y nuevo, bloquea "Pagar" hasta "Ajustar"',
@@ -533,7 +592,9 @@ void main() {
       (tester) async {
         final env = await pumpWithOutOfStock(tester);
         expect(
-          find.text('Hablar con un asesor: quítalo para poder pagar'),
+          find.text(
+            'Lo atiende un asesor: quítalo del carrito para poder pagar',
+          ),
           findsOneWidget,
         );
         expect(
@@ -604,7 +665,9 @@ void main() {
           ]),
         );
         expect(
-          find.text('Hablar con un asesor: quítalo para poder pagar'),
+          find.text(
+            'Lo atiende un asesor: quítalo del carrito para poder pagar',
+          ),
           findsOneWidget,
         );
         expect(find.byType(WhatsAppButton), findsOneWidget);

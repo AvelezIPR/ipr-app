@@ -143,6 +143,7 @@ class ProductListController extends Notifier<UiState<ProductListData>> {
       ),
       Err<Cached<ProductPage>>(:final failure) => UiFailure(failure),
     };
+    await _skipHiddenFirstPage();
   }
 
   ProductListData _fromFirstPage(ProductPage page, ProductFilters filters) {
@@ -155,8 +156,23 @@ class ProductListController extends Notifier<UiState<ProductListData>> {
     );
   }
 
+  /// Una página que solo traía productos sin foto (todos ocultos) no es el
+  /// final del listado: se sigue paginando.
   static bool _hasMore(ProductPage page, {required int requested}) =>
-      page.hasMore && page.items.isNotEmpty && requested < ProductQuery.maxPage;
+      page.hasMore &&
+      (page.items.isNotEmpty || page.hiddenCount > 0) &&
+      requested < ProductQuery.maxPage;
+
+  /// Si la primera página quedó sin productos visibles (todos sin foto) pero
+  /// hay más, pide la siguiente para no mostrar un «sin resultados» falso.
+  Future<void> _skipHiddenFirstPage() async {
+    final current = state;
+    if (current is UiData<ProductListData> &&
+        current.value.items.isEmpty &&
+        current.value.hasMore) {
+      await loadMore();
+    }
+  }
 
   /// Añade los productos de [incoming] que aún no están (por id).
   static List<ProductSummary> _dedupe(
@@ -209,6 +225,7 @@ class ProductListController extends Notifier<UiState<ProductListData>> {
       case Ok<Cached<ProductPage>>(:final value):
         _filters = next;
         state = UiData(_fromFirstPage(value.value, next), stale: value.stale);
+        await _skipHiddenFirstPage();
       case Err<Cached<ProductPage>>(:final failure):
         // Se conserva el listado y los filtros previos.
         state = UiData(

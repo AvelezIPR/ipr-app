@@ -54,6 +54,19 @@ void main() {
     });
   });
 
+  group('AC-052-1 · origen «Pagar» del login', () {
+    test('solo `/checkout` (con o sin consulta) cuenta como compra', () {
+      expect(authComesFromCheckout(Routes.checkout), isTrue);
+      expect(authComesFromCheckout('${Routes.checkout}?x=1'), isTrue);
+      expect(authComesFromCheckout(null), isFalse);
+      expect(authComesFromCheckout(''), isFalse);
+      expect(authComesFromCheckout(Routes.orders), isFalse);
+      expect(authComesFromCheckout(Routes.checkoutResult), isFalse);
+      expect(authComesFromCheckout('//evil.example/checkout'), isFalse);
+      expect(authComesFromCheckout('https://evil.example/checkout'), isFalse);
+    });
+  });
+
   group('M2 · formato de la espera', () {
     test('formatWait entrega m:ss', () {
       expect(formatWait(0), '0:00');

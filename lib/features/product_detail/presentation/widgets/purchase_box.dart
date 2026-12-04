@@ -24,8 +24,9 @@ import 'package:material_ui/material_ui.dart';
 ///   asesoría por WhatsApp.
 /// * **No comprable** (sin precio, «Hablar con un asesor» —`outOfStock` del
 ///   contrato—, bajo pedido, desconocido): sin
-///   selector ni compra; aviso del motivo y "Más información" → WhatsApp con
-///   nombre y SKU (RF-062), con alternativa si falla (RF-063).
+///   selector ni compra; aviso del motivo y WhatsApp con nombre y SKU
+///   (RF-062), con alternativa si falla (RF-063). El botón dice «Hablar con
+///   un asesor» si hay precio y «Más información» si no.
 class PurchaseBox extends ConsumerStatefulWidget {
   const new({required this.product, super.key, this.needsSelection = false});
 
@@ -205,7 +206,11 @@ class _PurchaseBoxState extends ConsumerState<PurchaseBox> {
           )
         else
           WhatsAppButton(
-            label: l10n.priceConsult,
+            // Con precio pero sin venta en línea: «Hablar con un asesor»
+            // (como la web, `ProductBuyBox`); sin precio: «Más información».
+            label: product.price.hasPrice
+                ? l10n.stockOutOfStock
+                : l10n.priceConsult,
             message: message,
             onBeforeOpen: product.price.hasPrice
                 ? null

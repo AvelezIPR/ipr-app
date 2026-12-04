@@ -19,6 +19,8 @@
 
   "homeBrandsTitle": "Marcas",
   "homeBrandsSeeAll": "Ver todas las marcas",
+  "homeBrandsNotFoundTitle": "¿No encuentras tu marca?",
+  "homeBrandsNotFoundBody": "Trabajamos con muchas más marcas. Contáctanos y te ayudamos a encontrar los repuestos que necesitas.",
   "homeBrandSemantics": "Marca {name}",
   "@homeBrandSemantics": { "placeholders": { "name": { "type": "String" } } },
 
@@ -27,6 +29,7 @@
   "homeShortcutsTitle": "Más accesos",
   "homeShortcutSale": "Liquidaciones",
   "homeShortcutBranches": "Sedes",
+  "homeShortcutEngineering": "Equipo de Ingeniería",
   "homeShortcutCall": "Llamar a la línea de atención",
   "homeCallFailed": "No pudimos abrir el marcador del teléfono.",
   "homeLinkFailed": "No pudimos abrir el enlace.",

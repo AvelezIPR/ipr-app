@@ -6,11 +6,13 @@ import 'package:ipr_mobile/core/errors/app_failure.dart';
 import 'package:ipr_mobile/core/network/result.dart';
 import 'package:ipr_mobile/core/session/session_state.dart';
 import 'package:ipr_mobile/core/storage/cache_store.dart';
+import 'package:ipr_mobile/features/checkout/data/mappers/checkout_mappers.dart';
 import 'package:ipr_mobile/features/checkout/domain/entities/cart_review.dart';
 import 'package:ipr_mobile/features/checkout/domain/entities/checkout_line.dart';
 import 'package:ipr_mobile/features/checkout/domain/entities/checkout_ticket.dart';
 import 'package:ipr_mobile/features/checkout/domain/entities/payment_state.dart';
 import 'package:ipr_mobile/features/checkout/domain/rules/checkout_flow.dart';
+import 'package:ipr_mobile/shared/domain/money.dart';
 import 'package:ipr_mobile/shared/navigation/routes.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +21,23 @@ import 'support/checkout_widget_support.dart';
 
 const _secureNotice =
     'El pago se completa de forma segura en tu navegador; no guardamos datos de tarjeta.';
+
+/// Líneas con importes informativos (una sin precio vigente).
+const _pricedLines = [
+  CheckoutLine(
+    productId: 1201,
+    quantity: 2,
+    name: 'Filtro de aire',
+    unitPrice: Money(100000),
+  ),
+  CheckoutLine(
+    productId: 988,
+    quantity: 1,
+    name: 'Compresor 12.000 BTU',
+    unitPrice: Money(1500000),
+  ),
+  CheckoutLine(productId: 77, quantity: 3, name: 'Kit sin precio'),
+];
 
 void main() {
   group('TC-061 · RF-052 · RF-053 · pantalla de pago en reposo', () {
@@ -46,9 +65,8 @@ void main() {
       expect(isButtonEnabled(tester, buttonLabeled('Pagar')), isTrue);
     });
 
-    testWidgets('nunca muestra precios ni medios de pago (D-02, PA-12)', (
-      tester,
-    ) async {
+    testWidgets('sin precio vigente no inventa importes ni muestra medios de '
+        'pago (D-02, PA-12)', (tester) async {
       await pumpCheckout(tester);
       expect(find.textContaining(r'$'), findsNothing);
       for (final method in ['Visa', 'Mastercard', 'PSE', 'Nequi', 'tarjeta']) {
@@ -59,6 +77,130 @@ void main() {
           reason: method,
         );
       }
+    });
+
+    testWidgets('AC-051-2 · importes informativos por línea y «Subtotal (IVA '
+        'incluido)»; nunca «Total a pagar», envío ni IVA calculado', (
+      tester,
+    ) async {
+      await pumpCheckout(tester, cart: FakeCheckoutCart(lines: _pricedLines));
+
+      expect(find.text(r'× 2 · $ 100.000 c/u'), findsOneWidget);
+      expect(find.text(r'$ 200.000'), findsOneWidget);
+      expect(find.text(r'× 1 · $ 1.500.000 c/u'), findsOneWidget);
+      expect(find.text(r'$ 1.500.000'), findsOneWidget);
+      // Con precio, la línea no repite «Cantidad: n».
+      expect(find.text('Cantidad: 2'), findsNothing);
+      expect(find.text('Subtotal (IVA incluido)'), findsOneWidget);
+      expect(find.text(r'$ 1.700.000'), findsOneWidget);
+      expect(find.text('Cantidad: 3'), findsOneWidget); // la línea sin precio
+      expect(find.text('No incluye 1 producto sin precio.'), findsOneWidget);
+
+      // Lo que la web calcula y la app no (AC-051-2).
+      expect(find.textContaining('Total a pagar'), findsNothing);
+      expect(find.textContaining('IVA estimado'), findsNothing);
+      expect(find.textContaining('transportadora'), findsNothing);
+      expect(
+        find.text('El precio final lo confirma la tienda al pagar.'),
+        findsOneWidget,
+      );
+      // El aviso del envío (sin cifras) se mantiene sobre «Pagar».
+      expect(
+        find.text('El envío tiene costo y no está incluido.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('la línea con precio anuncia cantidad, unitario y total', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpCheckout(tester, cart: FakeCheckoutCart(lines: _pricedLines));
+      expect(
+        find.bySemanticsLabel(
+          'Filtro de aire, cantidad 2, 100.000 pesos cada uno, '
+          '200.000 pesos la línea',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('Subtotal, 1.700.000 pesos, IVA incluido'),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
+    testWidgets('AC-052-2 · con precios en pantalla, el intento enviado sigue '
+        'siendo solo {id, quantity}', (tester) async {
+      final repo = FakeCheckoutRepository()
+        ..createResults.add(Ok(makeTicket()));
+      final h = await pumpCheckout(
+        tester,
+        repo: repo,
+        cart: FakeCheckoutCart(lines: _pricedLines),
+      );
+      await tapButton(tester, buttonLabeled('Pagar'));
+
+      expect(h.repo.createCalls, hasLength(1));
+      final sent = h.repo.createCalls.single.lines;
+      expect(checkoutRequestOf(sent).toJson(), {
+        'items': [
+          {'id': 1201, 'quantity': 2},
+          {'id': 988, 'quantity': 1},
+          {'id': 77, 'quantity': 3},
+        ],
+      });
+    });
+
+    testWidgets('«Siguiente paso»: 4 pasos tomados de la web, con el envío '
+        'informado por un asesor y sin cifras', (tester) async {
+      await pumpCheckout(tester);
+      expect(find.text('Siguiente paso'), findsOneWidget);
+      for (final step in [
+        'Te llevamos al checkout seguro de IPR en tu navegador.',
+        'Allí confirmas tus datos y la dirección de entrega.',
+        'Pagas tus productos con el medio que elijas.',
+        'Un asesor te contacta para informarte el valor del envío y acordarlo antes de despachar.',
+      ]) {
+        expect(find.text(step), findsOneWidget, reason: step);
+      }
+      for (final number in ['1', '2', '3', '4']) {
+        expect(find.text(number), findsOneWidget, reason: number);
+      }
+      // No promete direcciones precargadas ni compra de invitado.
+      expect(find.textContaining('precarg'), findsNothing);
+      expect(find.textContaining('invitado'), findsNothing);
+      // Va tras «Pagar» (no lo aleja de la vista) y solo en reposo.
+      expect(
+        tester.getTopLeft(find.text('Siguiente paso')).dy,
+        greaterThan(tester.getTopLeft(buttonLabeled('Pagar')).dy),
+      );
+    });
+
+    testWidgets('«Siguiente paso» se oculta mientras se verifica el pago', (
+      tester,
+    ) async {
+      final repo = FakeCheckoutRepository()
+        ..createResults.add(Ok(makeTicket()));
+      await pumpCheckout(tester, repo: repo);
+      await tapButton(tester, buttonLabeled('Pagar'));
+      expect(find.text('Siguiente paso'), findsNothing);
+    });
+
+    testWidgets('texto al 200 % en 320×568 con importes: sin desbordes', (
+      tester,
+    ) async {
+      await pumpCheckout(
+        tester,
+        cart: FakeCheckoutCart(lines: _pricedLines),
+        textScale: 2,
+        size: const Size(320, 568),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.text('Siguiente paso'));
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.text('Subtotal (IVA incluido)'));
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('avisa que el envío tiene costo y lo informa un asesor, '
@@ -582,6 +724,13 @@ void main() {
     testWidgets('reposo: las 4 guías', (tester) async {
       final handle = tester.ensureSemantics();
       await pumpCheckout(tester);
+      await guidelines(tester);
+      handle.dispose();
+    });
+
+    testWidgets('con importes y «Siguiente paso»: las 4 guías', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpCheckout(tester, cart: FakeCheckoutCart(lines: _pricedLines));
       await guidelines(tester);
       handle.dispose();
     });

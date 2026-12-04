@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ipr_mobile/app/router/routes.dart';
 import 'package:ipr_mobile/features/cart/cart.dart';
 import 'package:ipr_mobile/l10n/app_localizations.dart';
 import 'package:ipr_mobile/shared/design_system/tokens/spacing_tokens.dart';
@@ -42,17 +43,59 @@ class PlaceholderScreen extends StatelessWidget {
   }
 }
 
-/// Estructura de pestañas: barra inferior de 4 destinos (Inicio, Catálogo,
-/// Carrito, Cuenta) con pila independiente por pestaña (ADR-005).
-class ShellScaffold extends ConsumerWidget {
-  const new({required this.shell, super.key});
+/// Raíces de las 4 pestañas, en el orden de la barra inferior.
+const tabRoots = <String>[
+  Routes.home,
+  Routes.catalog,
+  Routes.cart,
+  Routes.account,
+];
 
-  final StatefulNavigationShell shell;
+/// Pestaña a la que pertenece [path], o `null` si no es de ninguna en
+/// particular (ficha, sedes, ayuda…): ahí se conserva la última pestaña usada.
+///
+/// Las secciones que son «de una pestaña» la mantienen marcada: el catálogo y
+/// sus listados, el flujo de compra con Carrito, y lo relativo a la persona
+/// (login, pedidos, perfil) con Cuenta.
+int? tabIndexForPath(String path) {
+  bool under(String root) => path == root || path.startsWith('$root/');
+  if (path == Routes.home) return 0;
+  if (under(Routes.catalog) || under(Routes.search)) return 1;
+  if (under(Routes.cart) || under(Routes.checkout)) return 2;
+  if (under(Routes.account) ||
+      under(Routes.orders) ||
+      path == Routes.login ||
+      path == Routes.register ||
+      path == Routes.passwordRecovery) {
+    return 3;
+  }
+  return null;
+}
+
+/// Marco de la app: la barra inferior de 4 destinos (Inicio, Catálogo,
+/// Carrito, Cuenta) se muestra en TODAS las pantallas, no solo en las
+/// pestañas (ADR-005). Envuelve al resto de rutas como un `ShellRoute`.
+class AppNavigationFrame extends ConsumerStatefulWidget {
+  const new({required this.location, required this.child, super.key});
+
+  /// Ruta actual (solo el `path`, sin parámetros).
+  final String location;
+  final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AppNavigationFrame> createState() => _AppNavigationFrameState();
+}
+
+class _AppNavigationFrameState extends ConsumerState<AppNavigationFrame> {
+  /// Última pestaña conocida: se mantiene marcada en pantallas que no
+  /// pertenecen a ninguna (p. ej. una ficha abierta desde Inicio).
+  int _lastTab = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final cartUnits = ref.watch(cartUnitCountProvider);
+    _lastTab = tabIndexForPath(widget.location) ?? _lastTab;
     Widget cartIcon(IconData icon) => cartUnits == 0
         ? Icon(icon)
         : Badge(
@@ -60,11 +103,14 @@ class ShellScaffold extends ConsumerWidget {
             child: Icon(icon),
           );
     return Scaffold(
-      body: shell,
+      body: widget.child,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (index) =>
-            shell.goBranch(index, initialLocation: index == shell.currentIndex),
+        selectedIndex: _lastTab,
+        onDestinationSelected: (index) {
+          // `go` descarta lo apilado encima (ficha, listados…); cada pestaña
+          // conserva su propio estado en el `StatefulShellRoute`.
+          if (widget.location != tabRoots[index]) context.go(tabRoots[index]);
+        },
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.home_outlined),

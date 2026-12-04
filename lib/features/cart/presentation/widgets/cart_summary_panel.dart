@@ -27,6 +27,7 @@ class CartSummaryPanel extends StatelessWidget {
     required this.onPay,
     super.key,
     this.quantityAdjusted = false,
+    this.signInRequired = false,
   });
 
   final CartSubtotal subtotal;
@@ -35,6 +36,10 @@ class CartSummaryPanel extends StatelessWidget {
   /// Entre los cambios por aceptar hay una cantidad ajustada: el aviso no
   /// habla solo de precios.
   final bool quantityAdjusted;
+
+  /// No hay sesión: «Pagar» lleva al inicio de sesión (no hay compra de
+  /// invitado) y se avisa bajo el botón, con el carrito a salvo.
+  final bool signInRequired;
 
   /// Hay una verificación en curso (al abrir o al tocar "Pagar").
   final bool busy;
@@ -93,10 +98,23 @@ class CartSummaryPanel extends StatelessWidget {
                     child: Text(hint, style: theme.textTheme.bodySmall),
                   ),
                 ],
+                if (signInRequired) ...[
+                  const SizedBox(height: IprSpace.s2),
+                  Text(
+                    l10n.cartPayHintSignIn,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
                 // El aviso va tras el botón: en pantallas pequeñas con texto al 200 %
                 // "Pagar" sigue a la vista y el aviso se desplaza dentro del panel.
                 const SizedBox(height: IprSpace.s2),
                 const ShippingCostNotice(compact: true),
+                // AC-051-2: el total final no es el del carrito, lo confirma la tienda.
+                const SizedBox(height: IprSpace.s2),
+                Text(
+                  l10n.cartSummaryFinalNotice,
+                  style: theme.textTheme.bodySmall,
+                ),
               ],
             ),
           ),

@@ -11,6 +11,8 @@ import 'package:ipr_mobile/features/cart/cart_providers.dart';
 import 'package:ipr_mobile/features/cart/domain/entities/cart.dart';
 import 'package:ipr_mobile/features/cart/domain/repositories/cart_repositories.dart';
 import 'package:ipr_mobile/features/checkout/checkout_providers.dart';
+import 'package:ipr_mobile/features/checkout/data/mappers/checkout_mappers.dart';
+import 'package:ipr_mobile/features/checkout/domain/entities/checkout_line.dart';
 import 'package:ipr_mobile/shared/domain/money.dart';
 import 'package:ipr_mobile/shared/domain/price_status.dart';
 import 'package:ipr_mobile/shared/domain/product_summary.dart';
@@ -93,6 +95,69 @@ void main() {
         ]);
         expect(lines[0].name, 'Producto 1201');
         expect(lines[1].name, isNull);
+      },
+    );
+
+    test('AC-051-2 · las líneas llevan el precio solo para mostrar y el '
+        'ticket sigue siendo {id, quantity}', () async {
+      final (container, _) = await _container(
+        Ok(
+          CartValidation(
+            checkoutAllowed: true,
+            lines: [_line(1201, 2), _line(988, 1)],
+            informativeSubtotal: const Money(300000),
+          ),
+        ),
+      );
+      container.listen(checkoutLinesProvider, (_, _) {});
+
+      // Antes de revalidar: 1201 tiene instantánea (precio guardado); 988 no.
+      var lines = container.read(checkoutLinesProvider);
+      expect(lines[0].unitPrice, const Money(100000));
+      expect(lines[0].lineTotal, const Money(200000));
+      expect(lines[1].unitPrice, isNull);
+
+      // La revalidación trae el precio vigente y el resumen se refresca sin
+      // que cambien las líneas del carrito.
+      await container.read(cartProvider.notifier).revalidate();
+      lines = container.read(checkoutLinesProvider);
+      expect(lines[1].unitPrice, const Money(100000));
+      expect(lines[1].name, 'Producto 988');
+
+      // Lo que viaja al servidor no cambia: solo ids y cantidades.
+      expect(checkoutRequestOf(lines).toJson(), {
+        'items': [
+          {'id': 1201, 'quantity': 2},
+          {'id': 988, 'quantity': 1},
+        ],
+      });
+    });
+
+    test(
+      'una línea bloqueada o sin precio no suma ni muestra precio',
+      () async {
+        final (container, _) = await _container(
+          Ok(
+            CartValidation(
+              checkoutAllowed: false,
+              lines: [
+                _line(1201, 2),
+                _line(
+                  988,
+                  1,
+                  status: CartLineStatus.outOfStock,
+                  stock: StockStatus.outOfStock,
+                ),
+              ],
+              informativeSubtotal: const Money(200000),
+            ),
+          ),
+        );
+        await container.read(cartProvider.notifier).revalidate();
+        final lines = container.read(checkoutLinesProvider);
+        expect(lines[0].unitPrice, const Money(100000));
+        expect(lines[1].unitPrice, isNull);
+        expect(checkoutSubtotalOf(lines)!.amount, const Money(200000));
       },
     );
 

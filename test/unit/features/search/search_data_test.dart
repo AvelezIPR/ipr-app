@@ -63,8 +63,34 @@ void main() {
       expect(onRequest.price, const OnRequest()); // nunca "$0"
       expect(onRequest.brandName, isNull);
       expect(onRequest.availability, StockStatus.outOfStock);
-      expect(onRequest.image, isNull);
+      expect(onRequest.hasPhoto, isTrue);
     });
+
+    test(
+      'solo muestra productos con foto y descuenta los ocultos del total',
+      () {
+        final page = mapSearchPage(
+          searchEnvelope(
+            [
+              fixture('ProductSummary.priced.json'),
+              {
+                ...fixture('ProductSummary.priced.json'),
+                'id': 99,
+                'image': null,
+              },
+            ],
+            hasMore: true,
+            total: 30,
+          ),
+          page: 1,
+        );
+        expect(page.items, hasLength(1));
+        expect(page.items.single.hasPhoto, isTrue);
+        expect(page.hiddenCount, 1);
+        expect(page.total, 29);
+        expect(page.hasMore, isTrue);
+      },
+    );
 
     test('precio 0 aunque diga priced → OnRequest; enum nuevo → unknown', () {
       final item = fixture('ProductSummary.priced.json');
@@ -251,7 +277,9 @@ void main() {
           ],
         },
       });
-      expect(result.items, hasLength(3));
+      // Las sugerencias sin foto válida (2 y 3) se ocultan: solo queda la 1.
+      expect(result.items, hasLength(1));
+      expect(result.total, 1);
 
       final enriched = result.items[0];
       expect(
@@ -265,17 +293,43 @@ void main() {
       );
       expect(enriched.price, const Priced(Money(185000)));
       expect(enriched.availability, StockStatus.inStock);
-
-      final zeroAndUnknown = result.items[1];
-      expect(zeroAndUnknown.image, isNull);
-      expect(zeroAndUnknown.price, const OnRequest());
-      expect(zeroAndUnknown.availability, StockStatus.unknown);
-
-      final absent = result.items[2];
-      expect(absent.image, isNull);
-      expect(absent.price, isNull);
-      expect(absent.availability, isNull);
     });
+
+    test(
+      'sugerencias con foto toleran precio 0, enums nuevos y campos ausentes',
+      () {
+        final base = fixture('Suggestion.valid.json');
+        final result = mapSearchSuggestions(<String, dynamic>{
+          'data': <String, dynamic>{
+            'query': 'val',
+            'total': 2,
+            'items': [
+              <String, dynamic>{
+                ...base,
+                'id': 2,
+                'price': <String, dynamic>{'status': 'priced', 'amount': 0},
+                'availability': 'preorder',
+              },
+              <String, dynamic>{
+                ...base,
+                'id': 3,
+                'price': 'invalido',
+                'availability': 123,
+              },
+            ],
+          },
+        });
+        expect(result.items, hasLength(2));
+
+        final zeroAndUnknown = result.items[0];
+        expect(zeroAndUnknown.price, const OnRequest());
+        expect(zeroAndUnknown.availability, StockStatus.unknown);
+
+        final absent = result.items[1];
+        expect(absent.price, isNull);
+        expect(absent.availability, isNull);
+      },
+    );
   });
 
   group('M1 · RF-020/021 · ApiSearchRepository (FakeHttpAdapter)', () {

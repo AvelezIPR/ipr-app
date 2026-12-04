@@ -4,6 +4,7 @@ import 'package:ipr_mobile/features/checkout/domain/entities/checkout_line.dart'
 import 'package:ipr_mobile/features/checkout/domain/entities/payment_state.dart';
 import 'package:ipr_mobile/features/checkout/domain/rules/checkout_failure.dart';
 import 'package:ipr_mobile/features/checkout/domain/rules/poll_schedule.dart';
+import 'package:ipr_mobile/shared/domain/money.dart';
 
 void main() {
   group('TC-064 · AC-058-1 · AC-058-2 · clasificación de fallos', () {
@@ -156,6 +157,49 @@ void main() {
       expect(sameCheckoutLines([a, b], [b, a]), isFalse);
       expect(sameCheckoutLines([a], [a, b]), isFalse);
       expect(sameCheckoutLines(const [], const []), isTrue);
+    });
+
+    test('el precio informativo no cuenta en la igualdad (no cambia el '
+        'intento ni el ticket)', () {
+      const plain = CheckoutLine(productId: 1, quantity: 2);
+      const priced = CheckoutLine(
+        productId: 1,
+        quantity: 2,
+        unitPrice: Money(100000),
+      );
+      expect(priced, equals(plain));
+      expect(priced.hashCode, plain.hashCode);
+      expect(sameCheckoutLines([priced], [plain]), isTrue);
+    });
+
+    test('lineTotal = precio × cantidad; sin precio es nulo', () {
+      const priced = CheckoutLine(
+        productId: 1,
+        quantity: 3,
+        unitPrice: Money(25000),
+      );
+      expect(priced.lineTotal, const Money(75000));
+      expect(const CheckoutLine(productId: 1, quantity: 3).lineTotal, isNull);
+    });
+  });
+
+  group('AC-051-2 · subtotal informativo del resumen de pago', () {
+    test('suma solo las líneas con precio y cuenta las excluidas', () {
+      final subtotal = checkoutSubtotalOf(const [
+        CheckoutLine(productId: 1, quantity: 2, unitPrice: Money(100000)),
+        CheckoutLine(productId: 2, quantity: 1, unitPrice: Money(50000)),
+        CheckoutLine(productId: 3, quantity: 4),
+      ]);
+      expect(subtotal!.amount, const Money(250000));
+      expect(subtotal.excludedLines, 1);
+    });
+
+    test(r'sin ninguna línea con precio no hay subtotal (nunca «$ 0»)', () {
+      expect(
+        checkoutSubtotalOf(const [CheckoutLine(productId: 1, quantity: 2)]),
+        isNull,
+      );
+      expect(checkoutSubtotalOf(const []), isNull);
     });
   });
 }

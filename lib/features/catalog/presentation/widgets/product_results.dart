@@ -9,6 +9,7 @@ import 'package:ipr_mobile/features/catalog/presentation/controllers/product_lis
 import 'package:ipr_mobile/features/catalog/presentation/controllers/taxonomy_controllers.dart';
 import 'package:ipr_mobile/features/catalog/presentation/widgets/filter_sheet.dart';
 import 'package:ipr_mobile/features/catalog/presentation/widgets/sort_labels.dart';
+import 'package:ipr_mobile/features/catalog/presentation/widgets/subcategory_chips.dart';
 import 'package:ipr_mobile/l10n/app_localizations.dart';
 import 'package:ipr_mobile/shared/design_system/tokens/spacing_tokens.dart';
 import 'package:ipr_mobile/shared/domain/product_summary.dart';
@@ -106,6 +107,26 @@ class _ProductResultsState extends ConsumerState<ProductResults> {
     }
   }
 
+  /// Los chips de subcategorías van arriba de cualquier categoría con hijos.
+  /// La excepción es la categoría vacía sin filtros: su tarjeta comercial ya
+  /// trae las subcategorías y no se repiten.
+  bool _showsSubcategoryChips(
+    ProductListData data,
+    List<CategoryNode> subcategories,
+    String? categoryName,
+  ) {
+    if (widget.mode != ResultsMode.category || subcategories.isEmpty) {
+      return false;
+    }
+    final filters = data.filters;
+    final commercialEmpty =
+        data.items.isEmpty &&
+        !filters.isSearching &&
+        !filters.hasActive &&
+        (widget.scope.categorySlug != null || categoryName != null);
+    return !commercialEmpty;
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = productListProvider(widget.scope);
@@ -154,6 +175,10 @@ class _ProductResultsState extends ConsumerState<ProductResults> {
               if (widget.header != null &&
                   (data.items.isNotEmpty || widget.showHeaderWhenEmpty))
                 SliverToBoxAdapter(child: widget.header),
+              if (_showsSubcategoryChips(data, subcategories, categoryName))
+                SliverToBoxAdapter(
+                  child: SubcategoryChips(subcategories: subcategories),
+                ),
               SliverToBoxAdapter(
                 child: _Toolbar(
                   data: data,

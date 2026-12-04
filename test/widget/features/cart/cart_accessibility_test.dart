@@ -224,7 +224,9 @@ void main() {
           size: const Size(360, 2400),
         );
         expect(
-          find.text('Hablar con un asesor: quítalo para poder pagar'),
+          find.text(
+            'Lo atiende un asesor: quítalo del carrito para poder pagar',
+          ),
           findsOneWidget,
         );
         expect(find.byIcon(Icons.block), findsWidgets);

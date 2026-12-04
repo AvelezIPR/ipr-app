@@ -34,7 +34,7 @@ List<HomeBrand> mapBrands(List<Map<String, dynamic>> items) => [
     if ((dto.slug?.isNotEmpty ?? false) &&
         (dto.name?.isNotEmpty ?? false) &&
         (dto.hasLanding ?? false))
-      HomeBrand(slug: dto.slug!, name: dto.name!),
+      HomeBrand(slug: dto.slug!, name: dto.name!, logoUrl: dto.logoUrl),
 ];
 
 /// Ciudades con sedes, agrupadas desde `/stores`. Se descartan las sedes sin
@@ -63,14 +63,15 @@ List<HomeCity> mapCities(List<Map<String, dynamic>> items) {
 
 /// Productos. Mapeo tolerante: sin `id`, `slug` o `name` se descarta; precio
 /// 0/ausente → [OnRequest] (nunca "$0"); disponibilidad desconocida →
-/// [StockStatus.unknown].
+/// [StockStatus.unknown]. Solo quedan los productos con foto
+/// ([ProductSummary.hasPhoto]).
 List<ProductSummary> mapProducts(List<Map<String, dynamic>> items) => [
   for (final dto in items.map(ProductSummaryDto.fromJson))
     if (dto.id != null &&
         (dto.slug?.isNotEmpty ?? false) &&
         (dto.name?.isNotEmpty ?? false))
       _product(dto),
-];
+].where((p) => p.hasPhoto).toList();
 
 ProductSummary _product(ProductSummaryDto dto) {
   final price = PriceStatus.fromContract(

@@ -20,7 +20,8 @@ void main() {
         repository: repoWith('ProductDetail.priced.json'),
       );
 
-      expect(find.text('Copeland'), findsOneWidget);
+      // Cabecera + bloque «Referencia».
+      expect(find.text('Copeland'), findsAtLeastNWidgets(1));
       expect(find.text('Compresor scroll 24.000 BTU R410A'), findsOneWidget);
       expect(find.text('SKU 500-0144'), findsOneWidget);
       expect(find.text(r'$ 1.234.567'), findsOneWidget);
@@ -220,6 +221,7 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
       expect(find.text('La cantidad debe estar entre 1 y 99.'), findsNothing);
+      await tester.ensureVisible(find.text('Agregar al carrito'));
       await tester.tap(find.text('Agregar al carrito'));
       await tester.pump();
       expect(cart.calls.single.quantity, 5);
@@ -376,7 +378,8 @@ void main() {
           repository: repoWith('ProductDetail.out-of-stock.json'),
           addToCart: cart,
         );
-        expect(find.text('Hablar con un asesor'), findsOneWidget);
+        // Estado de disponibilidad + botón (con precio no dice «Más información»).
+        expect(find.text('Hablar con un asesor'), findsNWidgets(2));
         expect(
           find.text(
             'Este producto lo atiende un asesor. Escríbenos por WhatsApp.',
@@ -386,7 +389,11 @@ void main() {
         expect(find.textContaining('gotado'), findsNothing);
         expect(find.text('Agregar al carrito'), findsNothing);
         expect(find.text('Cantidad'), findsNothing);
-        expect(find.text('Más información'), findsOneWidget);
+        expect(
+          find.widgetWithText(FilledButton, 'Hablar con un asesor'),
+          findsOneWidget,
+        );
+        expect(find.text('Más información'), findsNothing);
         expect(cart.calls, isEmpty);
       },
     );
@@ -405,7 +412,11 @@ void main() {
       expect(find.textContaining('disponible bajo pedido'), findsOneWidget);
       expect(find.text('Agregar al carrito'), findsNothing);
       expect(find.text('Cantidad'), findsNothing);
-      expect(find.text('Más información'), findsOneWidget);
+      expect(
+        find.widgetWithText(FilledButton, 'Hablar con un asesor'),
+        findsOneWidget,
+      );
+      expect(find.text('Más información'), findsNothing);
     });
 
     testWidgets('disponibilidad desconocida y precio 0: sin cifra ni compra', (
@@ -437,7 +448,11 @@ void main() {
           addToCart: FakeAddToCart(),
         );
         expect(find.text('Agregar al carrito'), findsNothing);
-        expect(find.text('Más información'), findsOneWidget);
+        expect(
+          find.widgetWithText(FilledButton, 'Hablar con un asesor'),
+          findsOneWidget,
+        );
+        expect(find.text('Más información'), findsNothing);
       },
     );
   });

@@ -6,6 +6,7 @@ import 'package:ipr_mobile/core/providers.dart';
 import 'package:ipr_mobile/features/checkout/domain/entities/checkout_line.dart';
 import 'package:ipr_mobile/l10n/app_localizations.dart';
 import 'package:ipr_mobile/shared/design_system/tokens/spacing_tokens.dart';
+import 'package:ipr_mobile/shared/formatting/cop_format.dart';
 import 'package:ipr_mobile/shared/navigation/routes.dart';
 import 'package:ipr_mobile/shared/widgets/sensitive_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,8 +62,11 @@ class CheckoutScaffold extends ConsumerWidget {
   }
 }
 
-/// Resumen de líneas, solo lectura. Muestra nombre y cantidad; nunca precios
-/// (el servidor decide el monto, SC-020).
+/// Resumen de líneas, solo lectura. Muestra nombre y cantidad y, si la línea
+/// tiene precio vigente, «× cantidad · $ unitario c/u» y el importe de la
+/// línea, más un subtotal **informativo** (IVA incluido). Nunca «Total a
+/// pagar» ni un envío o impuesto calculado (AC-051-2): el monto lo decide y lo
+/// confirma la tienda (SC-020); los importes no viajan al servidor.
 class CheckoutSummary extends StatelessWidget {
   const new({required this.lines, super.key});
 
@@ -72,6 +76,7 @@ class CheckoutSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final subtotal = checkoutSubtotalOf(lines);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -83,43 +88,215 @@ class CheckoutSummary extends StatelessWidget {
           ),
         ),
         const SizedBox(height: IprSpace.s2),
-        for (final line in lines)
-          _SummaryRow(
-            name: line.name ?? l10n.checkoutLineUnnamed(line.productId),
-            quantity: line.quantity,
-          ),
+        for (final line in lines) _SummaryRow(line: line),
+        if (subtotal != null) ...[
+          const Divider(height: IprSpace.s4),
+          _SubtotalRow(subtotal: subtotal),
+        ],
       ],
     );
   }
 }
 
 class _SummaryRow extends StatelessWidget {
-  const new({required this.name, required this.quantity});
+  const new({required this.line});
 
-  final String name;
-  final int quantity;
+  final CheckoutLine line;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final name = line.name ?? l10n.checkoutLineUnnamed(line.productId);
+    final unit = line.unitPrice;
+    final total = line.lineTotal;
+    final priced = unit != null && total != null;
     return Semantics(
       container: true,
-      label: l10n.checkoutLineSemantics(name, quantity),
+      label: priced
+          ? l10n.checkoutLineSemanticsPriced(
+              name,
+              line.quantity,
+              copSemanticsAmount(unit),
+              copSemanticsAmount(total),
+            )
+          : l10n.checkoutLineSemantics(name, line.quantity),
       child: ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: IprSpace.s2),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: priced
+              // Nombre arriba y, debajo, «× n · $ unitario c/u» a la izquierda
+              // y el importe de la línea a la derecha. `Wrap`: a texto al 200 %
+              // el importe baja a otra línea en vez de desbordar.
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(name, style: theme.textTheme.bodyLarge),
+                    const SizedBox(height: IprSpace.s1),
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: IprSpace.s3,
+                      runSpacing: IprSpace.s1,
+                      children: [
+                        Text(
+                          l10n.checkoutLineUnitPrice(
+                            line.quantity,
+                            formatCop(unit),
+                          ),
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        Text(
+                          formatCop(total),
+                          style: theme.textTheme.titleSmall,
+                        ),
+                      ],
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(name, style: theme.textTheme.bodyLarge),
+                    const SizedBox(height: IprSpace.s1),
+                    Text(
+                      l10n.checkoutLineQuantity(line.quantity),
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// «Subtotal (IVA incluido)»: informativo, sin envío ni impuestos calculados.
+class _SubtotalRow extends StatelessWidget {
+  const new({required this.subtotal});
+
+  final CheckoutSubtotal subtotal;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          container: true,
+          label: l10n.checkoutSubtotalSemantics(
+            copSemanticsAmount(subtotal.amount),
+          ),
+          excludeSemantics: true,
+          // `Wrap`: a texto al 200 % el importe pasa a la línea siguiente.
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: IprSpace.s2,
             children: [
-              Expanded(child: Text(name, style: theme.textTheme.bodyLarge)),
-              const SizedBox(width: IprSpace.s3),
               Text(
-                l10n.checkoutLineQuantity(quantity),
-                style: theme.textTheme.bodyMedium,
+                l10n.checkoutSubtotalLabel,
+                style: theme.textTheme.titleSmall,
+              ),
+              Text(
+                formatCop(subtotal.amount),
+                style: theme.textTheme.titleMedium,
               ),
             ],
           ),
+        ),
+        if (subtotal.excludedLines > 0) ...[
+          const SizedBox(height: IprSpace.s1),
+          Text(
+            l10n.checkoutSubtotalExcluded(subtotal.excludedLines),
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// «Siguiente paso» (paridad con la web): qué ocurre en el navegador seguro.
+/// Solo texto; no promete direcciones precargadas ni un costo de envío.
+class CheckoutNextSteps extends StatelessWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final steps = [
+      l10n.checkoutNextStep1,
+      l10n.checkoutNextStep2,
+      l10n.checkoutNextStep3,
+      l10n.checkoutNextStep4,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.checkoutNextStepsTitle,
+            style: theme.textTheme.titleMedium,
+          ),
+        ),
+        const SizedBox(height: IprSpace.s2),
+        for (final (index, text) in steps.indexed)
+          _NextStepRow(number: index + 1, text: text),
+      ],
+    );
+  }
+}
+
+class _NextStepRow extends StatelessWidget {
+  const new({required this.number, required this.text});
+
+  final int number;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Semantics(
+      container: true,
+      label: l10n.checkoutNextStepSemantics(number, text),
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: IprSpace.s1),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                shape: BoxShape.circle,
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                child: Center(
+                  child: Text(
+                    '$number',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: scheme.onPrimaryContainer,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: IprSpace.s3),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: IprSpace.s1),
+                child: Text(text, style: theme.textTheme.bodyMedium),
+              ),
+            ),
+          ],
         ),
       ),
     );

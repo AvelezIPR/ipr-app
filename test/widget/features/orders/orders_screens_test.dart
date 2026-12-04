@@ -83,10 +83,11 @@ OrderDetail _detail({
   String name = 'Compresor rotativo QA',
   String statusLabel = 'En preparación',
   OrderPaymentState paymentState = OrderPaymentState.paid,
+  Money? shipping = const Money(25000),
 }) => OrderDetail(
   summary: _summary(statusLabel: statusLabel, paymentState: paymentState),
   subtotal: const Money(450000),
-  shippingTotal: const Money(25000),
+  shippingTotal: shipping,
   discountTotal: const Money(10000),
   taxTotal: Money.zero,
   paymentMethodTitle: 'Wompi',
@@ -273,6 +274,65 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    for (final (name, shipping) in <(String, Money?)>[
+      ('sin dato de envío', null),
+      ('envío en cero', Money.zero),
+    ]) {
+      testWidgets('AC-051-2 · $name: avisa que el envío tiene costo y lo '
+          'informa un asesor, sin cifras ni fila de envío', (tester) async {
+        final repo = _StubOrdersRepository()
+          ..onDetail = (_) => Ok(_detail(shipping: shipping));
+        await _pump(tester, repo: repo, initialLocation: '/orders/1001');
+
+        final notice = find.text('El envío tiene costo y no está incluido.');
+        await tester.ensureVisible(notice);
+        expect(notice, findsOneWidget);
+        expect(
+          find.text('Un asesor te informará su valor después de la compra.'),
+          findsOneWidget,
+        );
+        expect(find.text('Envío'), findsNothing);
+        // El aviso va después del total del pedido.
+        expect(
+          tester.getTopLeft(notice).dy,
+          greaterThan(tester.getTopLeft(find.text('Total')).dy),
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('con envío cobrado se muestra la fila y no el aviso', (
+      tester,
+    ) async {
+      final repo = _StubOrdersRepository()..onDetail = (_) => Ok(_detail());
+      await _pump(tester, repo: repo, initialLocation: '/orders/1001');
+      expect(find.text('Envío'), findsOneWidget);
+      expect(find.text(r'$ 25.000'), findsOneWidget);
+      expect(
+        find.text('El envío tiene costo y no está incluido.'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('el aviso a 200 % en 320×568 no desborda', (tester) async {
+      final repo = _StubOrdersRepository()
+        ..onDetail = (_) => Ok(_detail(shipping: null));
+      await _pump(
+        tester,
+        repo: repo,
+        initialLocation: '/orders/1001',
+        textScale: 2,
+        size: const Size(320, 568),
+      );
+      // La lista es perezosa: se desplaza hasta que el aviso se construye.
+      await tester.scrollUntilVisible(
+        find.text('El envío tiene costo y no está incluido.'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets(
       '404 muestra Pedido no encontrado sin Reintentar; 503 sí reintenta',

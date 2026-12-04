@@ -25,6 +25,7 @@ final class ProductSummary {
     required this.availability,
     this.brandName,
     this.brandSlug,
+    this.brandLogoUrl,
     this.regularPrice,
     this.onSale = false,
     this.image,
@@ -40,6 +41,10 @@ final class ProductSummary {
   final String sku;
   final String? brandName;
   final String? brandSlug;
+
+  /// Logo de la marca (https); `null` si el servidor no lo trae o es inválido.
+  /// Solo se pinta si su host está permitido; si no, se muestra [brandName].
+  final String? brandLogoUrl;
   final PriceStatus price;
 
   /// Precio regular antes de la oferta; solo si [onSale] y hay precio.
@@ -63,6 +68,11 @@ final class ProductSummary {
   bool get canAddToCart =>
       stock_rules.canAddToCart(price: price, stock: availability);
 
+  /// ¿Trae foto? Regla de negocio de IPR: en los listados (catálogo,
+  /// búsqueda, sugerencias y portada) solo se muestran productos con foto; los
+  /// que no la tienen se ocultan al mapear la respuesta.
+  bool get hasPhoto => image != null;
+
   /// Importe regular tachado solo cuando es una oferta real (mayor que el
   /// precio vigente).
   Money? get strikeThroughPrice {
@@ -79,6 +89,7 @@ final class ProductSummary {
       other.slug == slug &&
       other.name == name &&
       other.sku == sku &&
+      other.brandLogoUrl == brandLogoUrl &&
       other.price == price &&
       other.availability == availability &&
       other.onSale == onSale &&

@@ -1517,6 +1517,15 @@ components:
       properties:
         name: { type: string }
         slug: { type: [string, 'null'] }
+        logoUrl:
+          type: [string, 'null']
+          format: uri
+          pattern: '^https://'
+          description: >-
+            Opcional (aditivo). Logo de la marca (https) para mostrarlo en la ficha en vez
+            de la etiqueta de texto (paridad con la web). Es el mismo logo que devuelve
+            `/brands`. Ausente o null = sin logo: la app muestra el nombre. La app solo
+            lo pinta si su host está en la lista blanca de medios.
 
     ProductSummary:
       type: object

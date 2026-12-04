@@ -8,6 +8,7 @@ import 'package:ipr_mobile/core/errors/app_failure.dart';
 import 'package:ipr_mobile/features/support/domain/entities/pqrs.dart';
 import 'package:ipr_mobile/features/support/domain/rules/pqrs_validation.dart';
 import 'package:ipr_mobile/features/support/presentation/controllers/pqrs_controller.dart';
+import 'package:ipr_mobile/features/support/presentation/widgets/pqrs_alternate_channels.dart';
 import 'package:ipr_mobile/l10n/app_localizations.dart';
 import 'package:ipr_mobile/shared/design_system/tokens/spacing_tokens.dart';
 import 'package:ipr_mobile/shared/navigation/routes.dart';
@@ -51,11 +52,19 @@ class _PqrsDisabledView extends ConsumerWidget {
     return EmptyState(
       title: l10n.supportPqrsDisabledTitle,
       body: l10n.supportPqrsDisabledBody,
-      action: FilledButton(
-        onPressed: () => unawaited(
-          ref.read(pqrsControllerProvider.notifier).refreshConfig(),
-        ),
-        child: Text(l10n.supportPqrsRetryConfig),
+      // Sin formulario, el usuario no se queda sin salida: WhatsApp y llamada.
+      action: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FilledButton(
+            onPressed: () => unawaited(
+              ref.read(pqrsControllerProvider.notifier).refreshConfig(),
+            ),
+            child: Text(l10n.supportPqrsRetryConfig),
+          ),
+          const SizedBox(height: IprSpace.s2),
+          const PqrsAlternateChannels(),
+        ],
       ),
     );
   }
@@ -74,6 +83,14 @@ class _PqrsFormBodyState extends ConsumerState<_PqrsFormBody> {
   final _phone = TextEditingController();
   final _orderRef = TextEditingController();
   final _message = TextEditingController();
+  final _nameFocus = FocusNode();
+  final _emailFocus = FocusNode();
+  final _phoneFocus = FocusNode();
+  final _orderRefFocus = FocusNode();
+  final _messageFocus = FocusNode();
+  // El checkbox no expone su nodo: un `Focus` padre lo representa.
+  final _policyFocus = FocusNode(skipTraversal: true);
+  final _receiptFocus = FocusNode();
   PqrsType _type = PqrsType.peticion;
   bool _acceptsDataPolicy = false;
 
@@ -92,7 +109,43 @@ class _PqrsFormBodyState extends ConsumerState<_PqrsFormBody> {
     _phone.dispose();
     _orderRef.dispose();
     _message.dispose();
+    _nameFocus.dispose();
+    _emailFocus.dispose();
+    _phoneFocus.dispose();
+    _orderRefFocus.dispose();
+    _messageFocus.dispose();
+    _policyFocus.dispose();
+    _receiptFocus.dispose();
     super.dispose();
+  }
+
+  /// Orden visual de los campos, para hallar el primero con error.
+  Map<PqrsField, FocusNode> get _fieldFocus => {
+    PqrsField.name: _nameFocus,
+    PqrsField.email: _emailFocus,
+    PqrsField.phone: _phoneFocus,
+    PqrsField.orderReference: _orderRefFocus,
+    PqrsField.message: _messageFocus,
+    PqrsField.dataPolicy: _policyFocus,
+  };
+
+  /// Desplaza [node] a la vista y le da el foco (respeta «reducir
+  /// movimiento»). Espera al siguiente fotograma: el nodo puede estar recién
+  /// montado.
+  void _reveal(FocusNode node) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final target = node.context;
+      if (target != null && target.mounted) {
+        final reduce = MediaQuery.of(context).disableAnimations;
+        Scrollable.ensureVisible(
+          target,
+          alignment: 0.1,
+          duration: reduce ? Duration.zero : const Duration(milliseconds: 250),
+        );
+      }
+      node.requestFocus();
+    });
   }
 
   Future<void> _submit() async {
@@ -106,7 +159,19 @@ class _PqrsFormBodyState extends ConsumerState<_PqrsFormBody> {
       message: _message.text,
       acceptsDataPolicy: _acceptsDataPolicy,
     );
-    if (!ok || !mounted) return;
+    if (!mounted) return;
+    if (!ok) {
+      // Errores de validación: foco en el primer campo con error (como el
+      // login), para que el usuario sepa dónde corregir sin recorrer el form.
+      final errors = ref.read(pqrsControllerProvider).fieldErrors;
+      for (final entry in _fieldFocus.entries) {
+        if (errors.containsKey(entry.key)) {
+          _reveal(entry.value);
+          break;
+        }
+      }
+      return;
+    }
     _name.clear();
     _email.clear();
     _phone.clear();
@@ -116,6 +181,9 @@ class _PqrsFormBodyState extends ConsumerState<_PqrsFormBody> {
       _type = PqrsType.peticion;
       _acceptsDataPolicy = false;
     });
+    // La confirmación está arriba y el botón de enviar abajo: se lleva la
+    // vista y el foco a la confirmación.
+    _reveal(_receiptFocus);
   }
 
   static String _typeLabel(AppLocalizations l10n, PqrsType type) =>
@@ -149,30 +217,35 @@ class _PqrsFormBodyState extends ConsumerState<_PqrsFormBody> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (state.receipt != null) ...[
-            Semantics(
-              liveRegion: true,
-              child: Card(
-                color: theme.colorScheme.primaryContainer,
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.all(IprSpace.s4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.supportPqrsSuccessTitle,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: theme.colorScheme.onPrimaryContainer,
+            // `Focus`: tras enviar, la vista y el foco van a la confirmación.
+            Focus(
+              focusNode: _receiptFocus,
+              skipTraversal: true,
+              child: Semantics(
+                liveRegion: true,
+                child: Card(
+                  color: theme.colorScheme.primaryContainer,
+                  margin: EdgeInsets.zero,
+                  child: Padding(
+                    padding: const EdgeInsets.all(IprSpace.s4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.supportPqrsSuccessTitle,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: theme.colorScheme.onPrimaryContainer,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: IprSpace.s1),
-                      Text(
-                        l10n.supportPqrsSuccessBody,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onPrimaryContainer,
+                        const SizedBox(height: IprSpace.s1),
+                        Text(
+                          l10n.supportPqrsSuccessBody,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onPrimaryContainer,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -203,6 +276,7 @@ class _PqrsFormBodyState extends ConsumerState<_PqrsFormBody> {
           const SizedBox(height: IprSpace.s3),
           TextField(
             controller: _name,
+            focusNode: _nameFocus,
             enabled: !state.submitting,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
@@ -217,6 +291,7 @@ class _PqrsFormBodyState extends ConsumerState<_PqrsFormBody> {
           const SizedBox(height: IprSpace.s3),
           TextField(
             controller: _email,
+            focusNode: _emailFocus,
             enabled: !state.submitting,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
@@ -232,6 +307,7 @@ class _PqrsFormBodyState extends ConsumerState<_PqrsFormBody> {
           const SizedBox(height: IprSpace.s3),
           TextField(
             controller: _phone,
+            focusNode: _phoneFocus,
             enabled: !state.submitting,
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.next,
@@ -247,6 +323,7 @@ class _PqrsFormBodyState extends ConsumerState<_PqrsFormBody> {
           const SizedBox(height: IprSpace.s3),
           TextField(
             controller: _orderRef,
+            focusNode: _orderRefFocus,
             enabled: !state.submitting,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
@@ -262,6 +339,7 @@ class _PqrsFormBodyState extends ConsumerState<_PqrsFormBody> {
           const SizedBox(height: IprSpace.s3),
           TextField(
             controller: _message,
+            focusNode: _messageFocus,
             enabled: !state.submitting,
             maxLines: 4,
             maxLength: PqrsValidation.maxMessageLength,
@@ -280,16 +358,19 @@ class _PqrsFormBodyState extends ConsumerState<_PqrsFormBody> {
             onChanged: (_) => controller.clearFieldError(PqrsField.message),
           ),
           const SizedBox(height: IprSpace.s2),
-          CheckboxListTile(
-            value: _acceptsDataPolicy,
-            enabled: !state.submitting,
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            title: Text(l10n.supportPqrsDataPolicyLabel),
-            onChanged: (checked) {
-              setState(() => _acceptsDataPolicy = checked ?? false);
-              controller.clearFieldError(PqrsField.dataPolicy);
-            },
+          Focus(
+            focusNode: _policyFocus,
+            child: CheckboxListTile(
+              value: _acceptsDataPolicy,
+              enabled: !state.submitting,
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(l10n.supportPqrsDataPolicyLabel),
+              onChanged: (checked) {
+                setState(() => _acceptsDataPolicy = checked ?? false);
+                controller.clearFieldError(PqrsField.dataPolicy);
+              },
+            ),
           ),
           if (state.fieldErrors[PqrsField.dataPolicy] != null)
             Padding(
@@ -324,6 +405,11 @@ class _PqrsFormBodyState extends ConsumerState<_PqrsFormBody> {
                 ),
               ),
             ),
+            // 429 o caída del servidor: el formulario no es la única vía.
+            if (pqrsOffersAlternateChannels(failure)) ...[
+              const SizedBox(height: IprSpace.s3),
+              PqrsAlternateChannels(intro: l10n.supportPqrsAlternateIntro),
+            ],
           ],
           const SizedBox(height: IprSpace.s4),
           ConstrainedBox(

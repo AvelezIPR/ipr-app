@@ -173,6 +173,17 @@ features/<feature>/
 
 ### 6.1 Mapa de rutas (PROPUESTA; la estructura de pestañas se valida con UX)
 
+> **Barra inferior en toda la app (2026-12-03).** Las 4 pestañas (Inicio,
+> Catálogo, Carrito, Cuenta) viven en un `StatefulShellRoute` y **todas** las
+> rutas de la tabla cuelgan de un `ShellRoute` (`AppNavigationFrame`) que
+> dibuja la barra: se ve también en ficha, búsqueda, listados, sedes, ayuda,
+> autenticación, pedidos y pago. Única excepción: `/update-required`, que
+> bloquea la app. La pestaña marcada se decide por la ruta
+> (`tabIndexForPath`: catálogo/búsqueda → Catálogo, carrito/pago → Carrito,
+> cuenta/pedidos/login → Cuenta) y, en pantallas sin pestaña propia (ficha,
+> sedes, ayuda, BTU), se conserva la última usada. Tocar una pestaña desde una
+> pantalla secundaria hace `go` a su raíz.
+
 | Ruta | Pantalla | Feature | Requiere sesión | Deep link | RF |
 |---|---|---|---|---|---|
 | `/` (pestaña Inicio) | Inicio | home | No | No | A |

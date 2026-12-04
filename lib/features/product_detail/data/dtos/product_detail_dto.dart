@@ -204,17 +204,24 @@ final class VariantDto {
 }
 
 final class BrandDto {
-  const new({required this.name, this.slug});
+  const new({required this.name, this.slug, this.logoUrl});
 
   static BrandDto? tryFromJson(Object? json) {
     if (json is! Map<String, dynamic>) return null;
     final name = _asString(json['name']);
     if (name == null || name.trim().isEmpty) return null;
-    return BrandDto(name: name, slug: _asString(json['slug']));
+    return BrandDto(
+      name: name,
+      slug: _asString(json['slug']),
+      logoUrl: json['logoUrl'],
+    );
   }
 
   final String name;
   final String? slug;
+
+  /// Valor crudo (se valida en el mapeador con `ImageRef.httpsUrlOrNull`).
+  final Object? logoUrl;
 }
 
 final class PriceDto {

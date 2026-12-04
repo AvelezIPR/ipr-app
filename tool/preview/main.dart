@@ -66,7 +66,11 @@ ProviderContainer createPreviewContainer({
     'apiBaseUrl': apiBaseUrl,
     'deepLinkHost': 'dev.invalid',
     'checkoutAllowedHosts': 'dev.invalid',
-    'mediaHosts': 'dev.invalid',
+    // Con el BFF real: --dart-define=PREVIEW_MEDIA_HOSTS=ipr.iprpartesyrepuestos.com,iprpartesyrepuestos.com
+    'mediaHosts': const String.fromEnvironment(
+      'PREVIEW_MEDIA_HOSTS',
+      defaultValue: 'dev.invalid',
+    ),
     'supportWhatsApp': '573000000000',
   });
   return ProviderContainer(

@@ -13,5 +13,7 @@ enum ProductSort {
   /// Valor que viaja en `sort=`.
   final String value;
 
-  static const ProductSort defaultSort = ProductSort.latest;
+  /// Orden por defecto de la app: popularidad, como la web (`CatalogToolbar`).
+  /// Es una decisión del cliente: el servidor, sin `sort`, usa `latest`.
+  static const ProductSort defaultSort = ProductSort.popularity;
 }

@@ -12,6 +12,12 @@
       "runtimeExecutable": "C:\\Users\\empr16\\tools\\flutter\\bin\\flutter.bat",
       "runtimeArgs": ["run", "-d", "web-server", "--web-hostname", "localhost", "--web-port", "8080", "-t", "tool/preview/main.dart"],
       "port": 8080
+    },
+    {
+      "name": "app-web-real",
+      "runtimeExecutable": "C:\\Users\\empr16\\tools\\flutter\\bin\\flutter.bat",
+      "runtimeArgs": ["run", "-d", "web-server", "--web-hostname", "localhost", "--web-port", "8081", "-t", "tool/preview/main.dart", "--dart-define=PREVIEW_MEDIA_HOSTS=ipr.iprpartesyrepuestos.com,iprpartesyrepuestos.com"],
+      "port": 8081
     }
   ]
 }
