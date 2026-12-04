@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ipr_mobile/features/catalog/presentation/controllers/taxonomy_controllers.dart';
-import 'package:ipr_mobile/features/catalog/presentation/widgets/category_tiles.dart';
 import 'package:ipr_mobile/features/catalog/presentation/widgets/category_tree.dart';
 import 'package:ipr_mobile/l10n/app_localizations.dart';
 import 'package:ipr_mobile/shared/design_system/tokens/spacing_tokens.dart';
@@ -38,11 +37,39 @@ class CatalogScreen extends ConsumerWidget {
         builder: (context, roots) => ListView(
           children: [
             CategoryTree(roots: roots),
-            const Divider(height: 1),
-            CatalogLinkTile(
-              icon: Icons.sell_outlined,
-              label: l10n.catalogBrandsLink,
-              onTap: () => context.push(Routes.brands),
+            // Espejo del botón «Ver todas las marcas» del menú de la web.
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: IprSpace.s4,
+                vertical: IprSpace.s3,
+              ),
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(IprSpace.minTapTarget),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: IprSpace.s4,
+                    vertical: IprSpace.s3,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(IprRadius.xl),
+                  ),
+                ),
+                onPressed: () => context.push(Routes.brands),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.catalogBrandsViewAll,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    const SizedBox(width: IprSpace.s2),
+                    const ExcludeSemantics(
+                      child: Icon(Icons.arrow_forward, size: 18),
+                    ),
+                  ],
+                ),
+              ),
             ),
             _SaleHighlightCard(onTap: () => context.push(Routes.sale)),
           ],

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 import 'package:ipr_mobile/features/catalog/domain/entities/category_node.dart';
+import 'package:ipr_mobile/features/catalog/presentation/widgets/division_brands.dart';
 import 'package:ipr_mobile/l10n/app_localizations.dart';
 import 'package:ipr_mobile/shared/design_system/category_icons.dart';
 import 'package:ipr_mobile/shared/design_system/tokens/color_tokens.dart';
@@ -44,9 +45,10 @@ class _CategoryTreeState extends State<CategoryTree> {
 
   @override
   Widget build(BuildContext context) {
+    final roots = withMenuShortcuts(widget.roots, AppLocalizations.of(context));
     return Column(
       children: [
-        for (final root in widget.roots)
+        for (final root in roots)
           _CategoryBranch(
             node: root,
             depth: 0,
@@ -122,7 +124,6 @@ class _CategoryBranch extends StatelessWidget {
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _SeeAllRow(node: node, depth: depth),
               for (final child in node.children)
                 _CategoryBranch(
                   node: child,
@@ -130,6 +131,8 @@ class _CategoryBranch extends StatelessWidget {
                   isOpen: isOpen,
                   onToggle: onToggle,
                 ),
+              // Como en la web, cada división cierra con su columna «Marcas».
+              if (depth == 0) DivisionBrands(divisionSlug: node.slug),
             ],
           )
         : const SizedBox(width: double.infinity);
@@ -181,8 +184,9 @@ class _CategoryRow extends StatelessWidget {
     final scheme = theme.colorScheme;
     final style = _LevelStyle.of(depth);
     final nameStyle = theme.textTheme.titleSmall?.copyWith(
+      fontSize: _levelFontSize(depth),
       fontWeight: open ? FontWeight.w700 : FontWeight.w600,
-      color: open ? style.text : null,
+      color: open ? style.text : _levelTextColor(depth),
     );
 
     return DecoratedBox(
@@ -216,10 +220,10 @@ class _CategoryRow extends StatelessWidget {
                     ),
                     child: Padding(
                       padding: EdgeInsetsDirectional.only(
-                        start: IprSpace.s4 + IprSpace.s3 * depth,
+                        start: _levelIndent(depth),
                         end: IprSpace.s2,
-                        top: IprSpace.s3,
-                        bottom: IprSpace.s3,
+                        top: 13,
+                        bottom: 13,
                       ),
                       child: Row(
                         children: [
@@ -287,70 +291,59 @@ class _CategoryRow extends StatelessWidget {
       unawaited(context.push(Routes.categoryList(node.slug)));
 }
 
-class _SeeAllRow extends StatelessWidget {
-  const new({required this.node, required this.depth});
+/// Sangría del texto por nivel, como el menú móvil de la web
+/// (`.ipr-mob-lvl-N`: 16, 26, 38, 50, 62, 74 px).
+double _levelIndent(int depth) => depth == 0 ? 16 : 14 + 12.0 * depth;
 
-  final CategoryNode node;
-  final int depth;
+/// Tamaño del texto por nivel (14, 14, 13,5, 13,5, 13, 13).
+double _levelFontSize(int depth) => switch (depth) {
+  <= 1 => 14,
+  <= 3 => 13.5,
+  _ => 13,
+};
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final style = _LevelStyle.of(depth);
-    final label = l10n.catalogSeeAllIn(node.name);
-    void openAll() => unawaited(context.push(Routes.categoryList(node.slug)));
+/// Color del texto de una fila cerrada: los niveles profundos se aclaran.
+Color? _levelTextColor(int depth) => switch (depth) {
+  3 => const Color(0xFF1A1A1A),
+  4 => const Color(0xFF333333),
+  >= 5 => const Color(0xFF444444),
+  _ => null,
+};
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: style.background,
-        border: Border(
-          left: BorderSide(width: 4, color: style.accent),
-          bottom: BorderSide(color: scheme.outlineVariant),
-        ),
-      ),
-      child: Semantics(
-        button: true,
-        excludeSemantics: true,
-        label: label,
-        onTap: openAll,
-        child: InkWell(
-          key: ValueKey('category-see-all-${node.slug}'),
-          onTap: openAll,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: IprSpace.minTapTarget),
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: IprSpace.s4 + IprSpace.s3 * (depth + 1),
-                end: IprSpace.s4,
-                top: IprSpace.s3,
-                bottom: IprSpace.s3,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: scheme.primary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: IprSpace.s2),
-                  ExcludeSemantics(
-                    child: Icon(
-                      Icons.arrow_forward,
-                      size: 18,
-                      color: scheme.primary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+/// Acceso directo «Equipos Mini Split» como primer ítem de Aire Acondicionado.
+///
+/// Réplica de `MENU_SHORTCUTS` de la web (`src/lib/menu-shortcuts.ts`): una
+/// categoría tiene un solo padre, así que marketing la repite en otro punto del
+/// menú con un ítem sin hijos que abre el mismo listado. Solo entra si la
+/// categoría destino existe y cuelga de esa división; si no, no se muestra.
+List<CategoryNode> withMenuShortcuts(
+  List<CategoryNode> roots,
+  AppLocalizations l10n,
+) {
+  const division = 'aire-acondicionado';
+  const targetSlug = 'mini-splits';
+  final index = roots.indexWhere((root) => root.slug == division);
+  if (index < 0) return roots;
+  final root = roots[index];
+  final target = root.find(targetSlug);
+  if (target == null || target == root) return roots;
+  final shortcut = CategoryNode(
+    // Id propio (negativo): no choca con el de la categoría real.
+    id: -target.id,
+    slug: target.slug,
+    name: l10n.catalogMenuShortcutMiniSplit,
+  );
+  return [
+    for (var i = 0; i < roots.length; i++)
+      if (i == index)
+        CategoryNode(
+          id: root.id,
+          slug: root.slug,
+          name: root.name,
+          parentId: root.parentId,
+          children: [shortcut, ...root.children],
+        )
+      else
+        roots[i],
+  ];
 }

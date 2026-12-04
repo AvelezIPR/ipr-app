@@ -285,16 +285,10 @@
     }
   },
   "catalogSearchTooltip": "Buscar productos",
-  "catalogSeeAllIn": "Ver todo en {name}",
-  "@catalogSeeAllIn": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "catalogCategoriesEmpty": "Aún no hay categorías para mostrar.",
   "catalogBrandsLink": "Marcas",
+  "catalogBrandsViewAll": "Ver todas las marcas",
+  "catalogMenuShortcutMiniSplit": "Equipos Mini Split",
   "catalogSaleLink": "Liquidaciones",
   "catalogCategoryItemSemantics": "{name}. Subcategorías disponibles",
   "@catalogCategoryItemSemantics": {

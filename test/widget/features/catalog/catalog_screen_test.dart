@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ipr_mobile/core/storage/cache_store.dart';
 import 'package:ipr_mobile/features/catalog/catalog.dart';
+import 'package:ipr_mobile/shared/widgets/brand_logo_tile.dart';
 import 'package:ipr_mobile/shared/widgets/state_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,7 +26,7 @@ void main() {
       expect(find.text('Catálogo'), findsOneWidget);
       expect(find.text('Aire acondicionado'), findsOneWidget);
       expect(find.text('Herramientas'), findsOneWidget);
-      expect(find.text('Marcas'), findsOneWidget);
+      expect(find.text('Ver todas las marcas'), findsOneWidget);
       expect(find.text('Liquidaciones'), findsOneWidget);
       final aire = tester.getTopLeft(find.text('Aire acondicionado')).dy;
       final herr = tester.getTopLeft(find.text('Herramientas')).dy;
@@ -118,7 +119,7 @@ void main() {
         find.text('Precios especiales y ofertas vigentes'),
         findsOneWidget,
       );
-      await tester.tap(find.text('Marcas'));
+      await tester.tap(find.text('Ver todas las marcas'));
       await settle(tester);
       await goBack(tester);
       await tester.tap(find.text('Liquidaciones'));
@@ -130,18 +131,72 @@ void main() {
     });
 
     testWidgets(
-      'al desplegar una categoría padre, "Ver todo en ..." navega a su listado',
+      'al desplegar una categoría padre NO aparece "Ver todo en ..." (como la web)',
+      (tester) async {
+        await pumpCatalog(tester, const CatalogScreen(), bff);
+        await tester.tap(_toggle('aire-acondicionado'));
+        await settle(tester);
+        expect(find.textContaining('Ver todo en'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'una división abierta cierra con su cuadrícula «Marcas» (logos de la web)',
       (tester) async {
         final visited = <String>[];
         await pumpCatalog(tester, const CatalogScreen(), bff, visited: visited);
+        expect(find.byType(BrandLogoTile), findsNothing);
+
         await tester.tap(_toggle('aire-acondicionado'));
         await settle(tester);
-        expect(find.text('Ver todo en Aire acondicionado'), findsOneWidget);
-        await tester.tap(find.text('Ver todo en Aire acondicionado'));
+        final tiles = tester.widgetList<BrandLogoTile>(
+          find.byType(BrandLogoTile, skipOffstage: false),
+        );
+        expect(tiles.map((t) => t.name), [
+          'IPR',
+          'Samsung',
+          'Midea',
+          'Daikin',
+          'McQuay',
+          'Rowa',
+          'Hisense',
+          'Gree',
+          'Trane',
+          'Aspen',
+        ]);
+        expect(
+          tiles.first.logoUrl,
+          'https://iprpartesyrepuestos.com/marcas/marcaslogos843X843/IPR-843.png',
+        );
+
+        final samsung = find.byWidgetPredicate(
+          (w) => w is BrandLogoTile && w.name == 'Samsung',
+          skipOffstage: false,
+        );
+        await tester.ensureVisible(samsung);
+        await tester.tap(samsung);
         await settle(tester);
-        expect(visited, ['/catalog/list?category=aire-acondicionado']);
+        expect(visited, ['/catalog/brands/samsung']);
       },
     );
+
+    testWidgets('abrir otra división cambia su columna de marcas', (
+      tester,
+    ) async {
+      await pumpCatalog(tester, const CatalogScreen(), bff);
+      await tester.tap(_toggle('aire-acondicionado'));
+      await settle(tester);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is BrandLogoTile && w.name == 'Aspen',
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(_toggle('aire-acondicionado'));
+      await settle(tester);
+      expect(find.byType(BrandLogoTile), findsNothing);
+    });
 
     testWidgets(
       'AC-010-4 · sin sesión: ninguna solicitud lleva Authorization',
